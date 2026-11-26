@@ -1,6 +1,6 @@
 # Ready
 
-Follow-ups for the scaffold itself. Wishlist items worth wiring when the first real project needs them, listed here because they are stack-specific.
+The scaffold's own wishlist (not todo files; none are claimable). Wishlist items worth wiring when the first real project needs them, listed here because they are stack-specific.
 
 | Wish | Why it is not pre-wired |
 |---|---|

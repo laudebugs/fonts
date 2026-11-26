@@ -17,15 +17,14 @@ Add each topic below in the same PR.
 |---|---|
 | [scaffold-origins](scaffold-origins/README.md) | What three prior projects did, and what this scaffold took from each |
 
-## Rules
+## Cite, date, and say what was not verified
 
 - Cite a source for every factual claim. Prefer primary sources. Mark claims taken from search summaries as secondary.
-- Write "as of <month year>" for versions, counts, and status.
 - A research paper's claim is checked against the whole paper, not only its abstract. An abstract-only check is unverified, not confirmed.
 - State plainly what was not run or verified. "Nothing here ran code" is a valid sentence.
 - Raw drafts from another tool stay unreviewed until they pass the pipeline below.
 
-## The document pipeline
+## Every document passes a five-step pipeline
 
 1. Draft with `/writing`.
 2. Fact-check every claim against a primary source and log it.

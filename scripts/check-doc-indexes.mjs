@@ -1,13 +1,17 @@
 #!/usr/bin/env node
 // Every docs/ folder has a README.md, and every markdown file in it is linked from that README.
-// Exempt: TEMPLATE.md, README.md itself, and todo state folders (the board is derived, not indexed).
+// Exempt: TEMPLATE*.md, README.md itself, todo state folders (the board is derived, not indexed),
+// and research notes / reference source mirrors (raw material, indexed by their topic README).
 import { readdirSync, readFileSync, existsSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const ROOT = new URL("..", import.meta.url).pathname;
+const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const DOCS = join(ROOT, "docs");
-const SKIP_DIRS = new Set(["ready", "ongoing", "done", "source", "sources", "notes"]);
+const SKIP = [/^docs\/todos\/(ready|ongoing|done)$/, /^docs\/research\/[^/]+\/(notes|sources)$/, /^docs\/reference\/[^/]+\/source$/];
 const problems = [];
+// A link target must match whole: "](name)", "](name#anchor)", or "](name/...)" (not a substring of another name).
+const linked = (readme, target) => readme.includes(`](${target}`) && new RegExp(`\\]\\(${target.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(\\)|#|/)`).test(readme);
 
 const walk = (dir) => {
   if (!existsSync(join(dir, "README.md"))) { problems.push(`${relative(ROOT, dir)}: missing README.md`); return; }
@@ -15,12 +19,12 @@ const walk = (dir) => {
   for (const name of readdirSync(dir)) {
     const p = join(dir, name);
     if (statSync(p).isDirectory()) {
-      if (!SKIP_DIRS.has(name)) {
+      if (!SKIP.some((re) => re.test(relative(ROOT, p)))) {
         walk(p);
-        if (!readme.includes(`${name}/`) && !readme.includes(`(${name})`)) problems.push(`${relative(ROOT, p)}: not linked from ${relative(ROOT, join(dir, "README.md"))}`);
+        if (!linked(readme, `${name}/`) && !linked(readme, name)) problems.push(`${relative(ROOT, p)}: not linked from ${relative(ROOT, join(dir, "README.md"))}`);
       }
-    } else if (name.endsWith(".md") && name !== "README.md" && name !== "TEMPLATE.md") {
-      if (!readme.includes(name)) problems.push(`${relative(ROOT, p)}: not listed in ${relative(ROOT, join(dir, "README.md"))}`);
+    } else if (name.endsWith(".md") && name !== "README.md" && !name.startsWith("TEMPLATE")) {
+      if (!linked(readme, name)) problems.push(`${relative(ROOT, p)}: not listed in ${relative(ROOT, join(dir, "README.md"))}`);
     }
   }
 };

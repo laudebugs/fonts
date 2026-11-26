@@ -6,7 +6,7 @@
 
 ## Context
 
-Agents start every session without memory. A decision that lives only in a chat or a PR thread gets re-litigated or contradicted. All three projects this scaffold came from (Lamina, Drumrolls, Build an Agent) converged on numbered decision records, and the two that wrote them most (Lamina, 32; Build an Agent, 56) were the ones whose agents drifted least.
+Agents start every session without memory. A decision that lives only in a chat or a PR thread gets re-litigated or contradicted. Two of the three projects this scaffold came from wrote numbered decision records (Lamina, 32; Build an Agent, 56). Drumrolls recorded decisions in plans and in `AGENTS.md` instead. Opinion: numbered records are easier for a fresh session to find.
 
 ## Decision
 

@@ -11,10 +11,10 @@ Work in this order. Do not skip to the fix.
 7. **Prove the fix.** A regression test that fails without it, plus a sweep of the inputs that matter.
 8. **Record it** in `docs/bugs/<symptom>/` (`detail.md`, `resolution.md`) and add the index row.
 
-## Report back
+## Report back in five answers
 
 Answer five questions, in order: what was wrong, why (with numbers), what changed, how it was checked, what is left.
 
-## Never
+## Never patch to pass a test
 
-Patch code just to make a test pass. Find out why it fails.
+Patch code only to make a test pass. Find out why it fails.

@@ -27,3 +27,4 @@ coverage/
 # Worktrees created inside the repo, and per-machine agent settings
 .worktrees/
 .claude/settings.local.json
+.claude/scheduled_tasks.lock

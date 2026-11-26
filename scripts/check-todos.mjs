@@ -6,8 +6,9 @@
 // and each merge would make every other open PR conflict.
 import { readdirSync, readFileSync, existsSync } from "node:fs";
 import { join, basename } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const ROOT = new URL("..", import.meta.url).pathname;
+const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const BASE = join(ROOT, "docs/todos");
 const STATES = ["ready", "ongoing", "done"];
 
@@ -16,21 +17,31 @@ const field = (text, name) => {
   return m ? m[1].replace(/`/g, "").trim() : null;
 };
 
+const NAME = /^([A-Z]\d+[a-z]?)-[a-z0-9]+(-[a-z0-9]+)*\.md$/;
+const ID = /^[A-Z]\d+[a-z]?$/;
 const todos = [];
 const problems = [];
+const seen = new Map();
 for (const state of STATES) {
   const dir = join(BASE, state);
   if (!existsSync(dir)) continue;
   for (const f of readdirSync(dir)) {
-    if (!f.endsWith(".md") || f === "README.md" || f === ".gitkeep") continue;
+    if (!f.endsWith(".md") || f === "README.md") continue;
+    const m = f.match(NAME);
+    if (!m) { problems.push(`${state}/${f}: name must be <ID>-<kebab-slug>.md with an ID like B4 or B4a`); continue; }
     const text = readFileSync(join(dir, f), "utf8");
-    const id = basename(f, ".md").split("-")[0];
+    const id = m[1];
+    const key = id.toLowerCase();
+    if (seen.has(key)) problems.push(`${state}/${f}: duplicate ID ${id} (also ${seen.get(key)})`);
+    else seen.set(key, `${state}/${f}`);
     const status = field(text, "Status");
+    if (status === null) problems.push(`${state}/${f}: no Status row in the field table`);
+    else if (status !== state) problems.push(`${state}/${f}: Status "${status}" does not match its folder`);
     const dependsRaw = field(text, "Depends on") ?? "None";
-    const depends = dependsRaw === "None" || dependsRaw === "—" ? [] : [...dependsRaw.matchAll(/\b([A-Za-z]+\d+[a-z]?)\b/g)].map((m) => m[1]);
+    const depends = /^(none|—|-)$/i.test(dependsRaw) ? [] : dependsRaw.split(/[,\s]+/).filter(Boolean);
+    for (const d of depends) if (!ID.test(d)) problems.push(`${state}/${f}: "Depends on" must be IDs separated by commas or "None", got "${d}"`);
     const title = (text.match(/^#\s+(.+)$/m) ?? [, f])[1];
-    todos.push({ id, state, file: `docs/todos/${state}/${f}`, status, depends, title });
-    if (status !== state) problems.push(`${state}/${f}: Status "${status}" does not match its folder`);
+    todos.push({ id, state, file: `docs/todos/${state}/${f}`, status, depends: depends.filter((d) => ID.test(d)), title });
     if (/^\|\s*Blocks\s*\|/mi.test(text)) problems.push(`${state}/${f}: has a "Blocks" row; "Depends on" is the only record of ordering`);
   }
 }

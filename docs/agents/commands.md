@@ -6,7 +6,7 @@
 |---|---|
 | `make check` | `check-docs` + `check-code` |
 | `make check-docs` | `scripts/check-todos.mjs` (board consistency), `scripts/check-doc-indexes.mjs` (every doc is indexed) |
-| `make check-code` | **Stub.** Your stack's typecheck, lint, duplication, dead-code checks |
+| `make check-code` | **Stub.** Your stack's typecheck, lint, duplication (`.jscpd.json` is ready: `npx jscpd .`), dead-code checks |
 | `make test` | **Stub.** Your tests |
 | `make todos` | Prints the derived todo board |
 | `make doctor` | Verifies required tools are installed |

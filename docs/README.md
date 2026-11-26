@@ -15,16 +15,16 @@ Everything the project knows, written down. Agents and humans read the same file
 | [guides/](guides/) | Runbooks, setup, how-tos | Written when someone would otherwise ask |
 | [reference/](reference/) | External specs, vendored docs, reading lists | Cite version and date |
 
-## Conventions
+## Every folder needs a README index
 
 - File names are `kebab-case.md`. An ordered series uses a numeric prefix.
 - **Every folder has a `README.md` index.** Add your file to it when you create one. `make check-docs` fails otherwise.
 - Cite primary sources. Mark opinions and recommendations as such. Write "as of <month year>" for versions, counts, and status.
-- Reference todos and plans by **ID plus link**, never by bare section number: files move between folders.
-- Plans and todos link to each other. A plan never holds task specs; a todo never holds design.
-- Prose is drafted with the `/writing` skill and reviewed with `/writing-review`. See [guidelines/docs-writing.md](guidelines/docs-writing.md).
+- Link to a todo or plan by file path, and name it by ID in text: files move between folders, so a bare section number goes stale.
+- Plans and todos link to each other. A plan never holds todo specs; a todo never holds design.
+- Prose rules and the review skills: [guidelines/docs-writing.md](guidelines/docs-writing.md).
 
-## The flow
+## Research feeds plans, plans feed todos
 
 ```
 research/  ->  plans/  ->  todos/  ->  PR  ->  done/

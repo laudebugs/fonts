@@ -13,7 +13,7 @@ Several agent sessions run in parallel. Name each one so the owner can tell at a
 <Name> - [<todoId>:#<PR>, <todoId>:#<PR>]
 ```
 
-Example: `Yanny - [D2d:#421, E1c:#440]`. A PR with no todo is just `#449`.
+Example: `Yanny - [B2a:#12, B3:#15]`. A PR with no todo is `#449` alone.
 
 - `<Name>` is a short, friendly, stable name for the session. Keep it for the session's whole life.
 - Add an entry when you open a PR. Drop it when the PR merges or the work moves to someone else.

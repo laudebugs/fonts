@@ -8,7 +8,7 @@ The work board. **One todo is one pull request.** The folder is the state.
 | `ongoing/` | A PR is open, or required acceptance is still outstanding. |
 | `done/` | Delivered and verified for the stated scope. Keep results and limits; do not reuse old results as proof of new checks. |
 
-## Rules
+## The folder is the state and the PR is the lock
 
 - File: `<ID>-<kebab-slug>.md`. Copy [TEMPLATE.md](TEMPLATE.md). IDs are a letter per plan or round plus a number (`B4`); split with a suffix (`B4a`, `B4b`).
 - The `Status` field must equal the folder. A banner such as "On hold" overrides `Depends on`. A folder name never clears a gate.
@@ -21,6 +21,4 @@ The work board. **One todo is one pull request.** The folder is the state.
 - Todos must be low-level enough to execute: exact paths, signatures, edge cases, and the literal verification commands. Vague bullets are not todos.
 - When a todo is done, add an **Implementation Record** (dated): what was built, deviations from the sketch, what is still open.
 
-| ID prefix | Plan |
-|---|---|
-| `S` | [bootstrap scaffold follow-ups](ready/README.md) |
+The scaffold's own wishlist is in [ready/README.md](ready/README.md). It is a table of ideas, not todos.

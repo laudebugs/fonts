@@ -1,6 +1,6 @@
 # Skills
 
-`.agents/skills/` is the source of truth. `.claude/skills` is a relative symlink to it, so Claude Code and any tool that reads `.agents/` see the same skills.
+`.agents/skills/` is the source of truth. `.claude/skills` is a relative symlink to it.
 
 One folder per skill, kebab-case, containing `SKILL.md` with YAML front matter:
 
@@ -11,7 +11,7 @@ description: <when to load this skill. Agents choose from this line alone, so sa
 ---
 ```
 
-Rules:
+## Skill rules
 
 - Keep a skill short enough to load in full. Link to references instead of copying them.
 - State the version or date a skill was checked against, and update the skill when its subject changes.

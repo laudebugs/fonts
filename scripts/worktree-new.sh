@@ -1,18 +1,17 @@
 #!/usr/bin/env bash
-# Create a task worktree next to the repo, branched from main.
+# Create a todo's worktree next to the repo, branched from origin/main.
 #   scripts/worktree-new.sh feat/b2a-login-form
 # Folder name = branch name with "/" replaced by "-". Works in a bare-repo layout
-# (run from <name>.git/main) and in a normal clone.
+# (run from <name>.git/main) and in a normal clone. Never touches your current branch.
 set -euo pipefail
 branch="${1:?usage: worktree-new.sh <type>/<short-description>}"
-case "$branch" in
-  feat/*|fix/*|docs/*|refactor/*|test/*|perf/*|build/*|ci/*|chore/*|spike/*|todo/*) ;;
-  *) echo "branch must start with a Conventional Commit type, e.g. feat/ fix/ docs/ chore/" >&2; exit 1 ;;
-esac
+if ! printf '%s' "$branch" | grep -Eq '^(feat|fix|docs|refactor|test|perf|build|ci|chore|spike)/[a-z0-9]+(-[a-z0-9]+)*$'; then
+  echo "branch must be <type>/<kebab-description>; type is one of: feat fix docs refactor test perf build ci chore spike" >&2
+  exit 1
+fi
 top="$(git rev-parse --show-toplevel)"
-git -C "$top" fetch origin main --quiet 2>/dev/null || true
-git -C "$top" pull --ff-only origin main --quiet 2>/dev/null || true
+git -C "$top" fetch origin main --quiet
 dest="$(dirname "$top")/${branch//\//-}"
-git -C "$top" worktree add -b "$branch" "$dest" main
+git -C "$top" worktree add -b "$branch" "$dest" origin/main
 echo "worktree ready: $dest"
-echo "next: cd \"$dest\" && <install deps>"
+echo "next: cd \"$dest\" and install dependencies there (they are per worktree)"

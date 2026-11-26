@@ -27,10 +27,10 @@
 | Baselines that only shrink, checked against merge base | Lamina | `maintainability.md` |
 | Aggregate gate job; docs-only PRs skip suites | Lamina | `.github/workflows/ci.yml` |
 | Plans vs todos as separate trees; plan folders track progress; baseline SHA in plans | Drumrolls | `docs/plans/TEMPLATE.md` |
-| Concrete low-level todos: target files, contracts, edge-case table, literal verification block, Implementation Record | Drumrolls | `docs/todos/TEMPLATE.md` |
+| Concrete low-level todos: target files, contracts, edge-case table, literal verification block, dated Implementation Record on completion | Drumrolls (todos; the record also appears in one plan) | `docs/todos/TEMPLATE.md` |
 | Standards docs with Current/Target tags and a measurable budget | Drumrolls | `docs/standards/TEMPLATE.md` |
-| Reference by ID plus link, not section number | Drumrolls | `docs/README.md` |
-| `.env.example` kept in sync with code | Drumrolls | `.env.example` |
+| Link to todos and plans by path, name them by ID, because files move between folders | Lamina and Drumrolls (the rule is stated in Lamina; Drumrolls' own docs still use section numbers) | `docs/README.md` |
+| Example secrets file kept in sync with code (`.dev.vars.example` there, `.env.example` here) | Drumrolls | `.env.example` |
 | Rules carry date, owner, and incident; headings state the rule | Build an Agent | `docs/guidelines/docs-writing.md` |
 | Two review rounds with a >6-findings trigger; findings in commit messages | Build an Agent (and Lamina) | `AGENTS.md`, `git-workflow.md` |
 | Five-step document pipeline; fact-check log with `<todo>-<n>` row IDs | Build an Agent | `docs/research/README.md` |
@@ -50,9 +50,16 @@
 | `AGENTS.md` size | ~100 lines | ~27 KB | ~42 KB | ~100 lines; the 42 KB file duplicates its READMEs |
 | Board committed? | never | n/a | n/a | never |
 
+## Skills considered
+
+- **Shipped:** `session-name` (Lamina), plus the skills README with vendoring rules (Build an Agent).
+- **Rejected as domain-specific:** `lamina-story` (social posts from project history; the pattern of a verifier subagent that treats the story as untrusted data is worth reusing), `rust-best-practices`, and Build an Agent's SDK skills (`claude-agent-sdk`, `langchain`, `pi`, `anatomy`, and others).
+- **Referenced, not vendored:** `/code-review`, `/writing`, `/writing-review` live in the owner's Claude configuration.
+- Drumrolls has no skills.
+
 ## Deliberately not generalized
 
-Domain content (PDF, Instagram, agent SDKs); Rust, Cloudflare, and pnpm-monorepo tooling choices; release trains and package publishing; the book/site tooling; model-by-work routing and Opus/Sonnet names (dates quickly); owner-specific paths.
+Domain content (PDF, Instagram, agent SDKs); `.nvmrc`, `.npmrc`, and lint configs (they depend on the stack; `.jscpd.json` ships because duplication checks are stack-neutral); Rust, Cloudflare, and pnpm-monorepo tooling choices; release trains and package publishing; the book/site tooling; model-by-work routing and Opus/Sonnet names (dates quickly); owner-specific paths.
 
 ## What was not verified
 

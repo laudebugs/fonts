@@ -10,9 +10,9 @@ This file holds what every session needs. Detail lives in `docs/agents/`, one fi
 
 <!-- FILL IN: three short sentences. What it is, who it is for, what the repo contains. -->
 
-Decisions are recorded as ADRs in `docs/decisions/`. Do not assume a decision that is not written there.
+Decisions are recorded as ADRs (architecture decision records) in `docs/decisions/`. Do not assume a decision that is not written there.
 
-## Where the detail is
+## Read the detail doc for your area first
 
 | Read | Before you work on |
 |---|---|
@@ -42,14 +42,14 @@ scripts/                            repo tooling (todo board, doc-index check, w
 
 Add your source folders here, one line each.
 
-## Working agreements
+## Twelve working agreements
 
 1. **Work in a worktree, never on `main`.** `scripts/worktree-new.sh <type>/<desc>` creates one. Never commit on `main`; never stash (stashes are shared across worktrees; commit `wip:` instead). Remove the worktree after merge. Detail: `docs/guidelines/git-workflow.md`.
 2. **Work from the todo board.** One todo is one branch and one PR. Pick the next todo in `docs/todos/ready/` whose `Depends on` are all in `done/`. Claim it in your first commit by moving it to `ongoing/`; move it to `done/` in your last work commit. The open PR is the lock: check `gh pr list` before starting.
 3. **Plan before building.** Non-trivial work gets a plan in `docs/plans/` (copy `TEMPLATE.md`), then todos that link to it. Decisions that are hard to reverse get an ADR in `docs/decisions/`.
 4. **Pull requests only.** Branch `<type>/<short-description>`; Conventional Commits (`type(scope): summary`); PR title is the squash commit. Squash-merge when CI is green and every review finding is fixed or explained.
 5. **Review every PR before merging.** Run `/code-review high <PR#>` without `--comment`. Fix findings in new commits whose messages list each finding and its fix. If more than 6 findings were confirmed, run a second, lower-effort review. Prose changes also get `/writing-review`.
-6. **Never patch code just to make a test pass.** Find out why it fails. Fix the product, or fix or remove a nonsensical test and say why in the commit message.
+6. **Never patch code only to make a test pass.** Find out why it fails. Fix the product, or fix or remove a nonsensical test and say why in the commit message.
 7. **Prove it works the way a user meets it.** UI changes are checked in a real browser; API-level tests do not prove a UI works. Record what you actually tested, and mark checks you could not run as pending.
 8. **Document as you go.** Research, plans, decisions, bugs, and guides each have a folder. Add your file to that folder's README index in the same PR. Cite sources; label opinions.
 9. **Comments say why, never which todo or review caused the code.** No todo IDs in source files; they belong in commits and plans.
@@ -57,11 +57,11 @@ Add your source folders here, one line each.
 11. **Use the project's skills** (`.agents/skills/`) and tell subagents to load them. Where a skill and a guideline disagree, the guideline wins; if the skill is better, change the guideline in its own PR.
 12. **Name your session after its work.** See the `session-name` skill.
 
-## Environment quirks
+## Environment quirks, dated, with the reason
 
 <!-- FILL IN as you hit them. Examples: "commit with --no-gpg-sign in the sandbox", "the main worktree is read-only", "workflow files must be staged for the owner to install". Date each entry and say why. -->
 
-## Commands
+## Run `make check` before every commit
 
 `make help` lists everything. The ones you will use:
 
@@ -72,4 +72,4 @@ make doctor    # are the required tools installed?
 make ci        # the whole fast lane locally
 ```
 
-Run `make check` before every commit. Detail: `docs/agents/commands.md`.
+Detail: `docs/agents/commands.md`.

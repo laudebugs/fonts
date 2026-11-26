@@ -1,6 +1,4 @@
-# Using this scaffold
-
-For: starting a new project.
+# Start a new project from this scaffold
 
 ## 1. Create the repo
 
@@ -18,7 +16,7 @@ scripts/setup-bare-clone.sh git@github.com:you/new-project.git ~/git
 4. `docs/agents/layout.md`: one line per top-level path.
 5. `Makefile`: replace the stubbed `check-code`, `test`, `fmt` with your stack's commands.
 6. `.github/workflows/ci.yml`: set the stack's setup steps; keep the `gate` job.
-7. Delete what you do not need: this guide, `docs/plans/bootstrap.md`, `docs/research/scaffold-origins/`, `docs/decisions/0001-*` only if you drop ADRs (you should not).
+7. Delete what you do not need: this guide, `docs/plans/bootstrap.md`, `docs/research/scaffold-origins/` (and their index rows). Keep `docs/decisions/0001-*`.
 
 ## 3. Repo settings (GitHub)
 

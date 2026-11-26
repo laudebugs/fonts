@@ -1,14 +1,14 @@
 # Git workflow
 
-## Layout: bare repo + worktrees (recommended)
+## Use a bare repo and one worktree per todo
 
 ```sh
 scripts/setup-bare-clone.sh git@github.com:you/project.git ~/git
 # -> ~/git/project.git/{main, feat-login, fix-crash, ...}
 ```
 
-- `main/` is **read-only**. Never commit in it, and never reuse another task's worktree.
-- One worktree per task, named after the branch with `/` replaced by `-`. Review worktrees: `pr-<number>-review`.
+- `main/` is **read-only**. Never commit in it, and never reuse another todo's worktree.
+- One worktree per todo, named after the branch with `/` replaced by `-`. Review worktrees: `pr-<number>-review`.
 - A plain clone also works; `scripts/worktree-new.sh` creates sibling worktrees there too.
 - Dependencies (`node_modules/`, `target/`) are per worktree: install in each.
 - **MUST NOT `git stash`.** `refs/stash` is shared by every worktree. Commit `wip: ...` and squash later.
@@ -29,7 +29,7 @@ Conventional Commits: `type(scope): summary`. Summary is imperative, lowercase, 
 
 ## Pull requests
 
-- One PR per todo; one thing; under about 400 changed lines.
+- One PR per todo; one thing; under about 400 changed lines (the todo template's size L is the exception: split it if you can).
 - The title is a Conventional Commit line: it becomes the squash commit.
 - Description: Summary, what changed, sources and decisions, Test plan.
 - Docs change in the same PR as the code.
@@ -43,7 +43,7 @@ Conventional Commits: `type(scope): summary`. Summary is imperative, lowercase, 
 4. Prose changes: `/writing-review` after the code is final. If a prose fix changed code, run one more low review, then stop; further findings go in the PR description as follow-ups.
 5. Reviewer order: correctness and safety, API surface, boundaries, tests, then docs and style. Leave to tools what a tool can enforce.
 
-## Merge
+## Squash-merge with an explicit body
 
 Squash-merge when CI is green and every finding is fixed or explained. Linear history.
 

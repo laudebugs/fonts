@@ -11,7 +11,7 @@
 | ADRs | None |
 | Branch | `<type>/<id>-<slug>` |
 | PR title | `<type>(<scope>): <summary>` |
-| Size | S (<200 changed lines) / M (200-400) / L (400-800: split if you can) |
+| Size | S (under 200 changed lines) / M (200-400) / L (over 400: split before you start) |
 | PR | — |
 
 ## Goal
@@ -34,7 +34,7 @@ Links to research, ADRs, spikes, earlier PRs, each with one line on why it matte
 |---|---|
 | `path/to/file` | (new) what it does |
 
-## Tasks
+## Steps
 
 - [ ] Detailed enough that someone new can do them in order.
 

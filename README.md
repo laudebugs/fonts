@@ -1,10 +1,12 @@
 # scaffold
 
-A starter for any project worked on with AI coding agents. Use it as a **GitHub template** or clone it. It carries the practices from three real projects (Lamina PDF, Drumrolls, Build an Agent): how work is planned, claimed, built, reviewed, and recorded, so a new repo's first session already works the way the last one ended.
+A starter for any project worked on with AI coding agents. A new repo's first session already works the way the last one ended. Use it as a **GitHub template** or clone it.
+
+It carries the practices from three real projects (Lamina PDF, Drumrolls, Build an Agent): how work is planned, claimed, built, reviewed, and recorded.
 
 **Stack-agnostic.** No language, framework, or cloud is assumed. The `Makefile` has stubbed `check-code`, `test`, and `fmt` for you to fill in; the docs checks run on plain Node.
 
-## Start a project
+## Start a project with one command
 
 ```sh
 gh repo create you/new-project --template laudebugs/scaffold --private --clone
@@ -22,11 +24,11 @@ Then follow [docs/guides/using-this-scaffold.md](docs/guides/using-this-scaffold
 | `Makefile` | One entry point; CI runs the same targets |
 | `scripts/` | Todo board and graph check, doc-index check, worktree helpers, bare-clone setup |
 | `.github/` | CI with one aggregate `gate`, dependabot with cooldown, PR and issue templates |
-| Config | `.editorconfig`, `.gitattributes`, `.gitignore`, `.env.example` |
+| Config | `.editorconfig`, `.gitattributes`, `.gitignore`, `.env.example`, `.jscpd.json` |
 
 ## The workflow in one paragraph
 
-Research goes in `docs/research/`, becomes a plan in `docs/plans/`, which breaks into todos in `docs/todos/ready/`. Each todo is one branch in its own git worktree and one PR; the first commit moves it to `ongoing/` (the open PR is the lock) and the last to `done/`. Every PR is reviewed with `/code-review`, fixes are recorded in commit messages, and squash-merge happens when CI's `gate` is green. Hard-to-reverse choices get an ADR; diagnosed bugs get a folder in `docs/bugs/`.
+Research goes in `docs/research/`, becomes a plan in `docs/plans/`, which breaks into todos in `docs/todos/ready/`. Each todo is one branch in its own git worktree and one PR; the first commit moves it to `ongoing/` (the open PR is the lock) and the last to `done/`. Every PR is reviewed with `/code-review`, fixes are recorded in commit messages, and squash-merge happens when CI's `gate` is green. Hard-to-reverse choices get an ADR (architecture decision record); diagnosed bugs get a folder in `docs/bugs/`.
 
 ## Where it came from
 
