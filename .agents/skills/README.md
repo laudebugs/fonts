@@ -20,4 +20,4 @@ description: <when to load this skill. Agents choose from this line alone, so sa
 
 | Skill | Use it when |
 |---|---|
-| [`session-name`](session-name/SKILL.md) | Several agent sessions run in parallel and need names that show which work item and PR each owns |
+| [`session-name`](session-name/SKILL.md) | Several agent sessions run in parallel and need names that show the account, project, work item, and PR each owns |

@@ -55,7 +55,7 @@ Add your source folders here, one line each.
 9. **Comments say why, never which todo or review caused the code.** No todo IDs in source files; they belong in commits and plans.
 10. **Never commit secrets.** Commit `.env.example`, never `.env`. Do not add a dependency without checking its licence.
 11. **Use the project's skills** (`.agents/skills/`) and tell subagents to load them. Where a skill and a guideline disagree, the guideline wins; if the skill is better, change the guideline in its own PR.
-12. **Name your session after its work.** See the `session-name` skill.
+12. **Name your session after its work**: `<account>:<project>:<session-name> - [<todo>:#<PR>]`. See the `session-name` skill.
 
 ## Environment quirks, dated, with the reason
 
