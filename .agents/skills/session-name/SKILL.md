@@ -10,16 +10,17 @@ Several agent sessions run in parallel, often across accounts and projects. Name
 ## Format
 
 ```
-<account-slug>:<project-slug>:<session-name> - [<todoId>:#<PR>, <todoId>:#<PR>]
+<AccountName>::<ProjectName>::<SessionName> - [<todoId>:#<PR>, <todoId>:#<PR>]
 ```
 
-Example: `laudebugs:scaffold:Yanny - [B2a:#12, B3:#15]`. A PR with no todo is `#449` alone. A session with no PRs yet has no bracket: `laudebugs:scaffold:Yanny`.
+Example: `Laudebugs::Scaffold::Yanny - [B2a:#12, B3:#15]`. A PR with no todo is `#449` alone. A session with no PRs yet has no bracket: `Laudebugs::Scaffold::Yanny`.
 
-- `<account-slug>` is the account that owns the repo, lowercase kebab-case. Take it from the `origin` remote (`owner` in `owner/repo`).
-- `<project-slug>` is the repo name, lowercase kebab-case, without a `.git` suffix. Take it from the same remote.
-- `<session-name>` is a short, friendly, stable name for the session. Keep it for the session's whole life.
+- All three names are **PascalCase**: each word starts with a capital, no spaces, hyphens, or underscores. `build-an-agent` becomes `BuildAnAgent`; `lamina.git` becomes `Lamina`.
+- `<AccountName>` is the account that owns the repo: `owner` in the `origin` remote's `owner/repo`.
+- `<ProjectName>` is the repo name from the same remote, without a `.git` suffix.
+- `<SessionName>` is a short, friendly, stable name for the session. Keep it for the session's whole life.
 - Add a bracket entry when you open a PR. Drop it when the PR merges or the work moves to someone else.
-- The slugs never change mid-session; only the bracket does.
+- The three names never change mid-session; only the bracket does.
 
 ## You cannot rename yourself
 

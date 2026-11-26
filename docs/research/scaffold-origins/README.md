@@ -21,7 +21,7 @@
 | Short `AGENTS.md` routing to `docs/agents/*`; update the detail doc in the same PR | Lamina | `AGENTS.md`, `docs/agents/` |
 | PR is the claim on a todo; `[skip ci]` claim commit; board derived and never committed | Lamina | `docs/todos/README.md`, `make todos` |
 | Todo graph check (cycles, unknown deps, status matches folder) | Lamina | `scripts/check-todos.mjs` |
-| `session-name` skill (Lamina's `<Name> - [<todo>:#<PR>]`, extended 2026-11-26 with `<account>:<project>:` prefixes) | Lamina | `.agents/skills/session-name` |
+| `session-name` skill (Lamina's `<Name> - [<todo>:#<PR>]`, extended 2026-11-26 with `<AccountName>::<ProjectName>::` prefixes) | Lamina | `.agents/skills/session-name` |
 | Git workflow: no stash, `--body` on squash merge, cleanup recipe | Lamina | `docs/guidelines/git-workflow.md`, `scripts/worktree-*.sh` |
 | Bug folder with detail/resolution; triage order; five-question report-back | Lamina | `docs/bugs/`, `bug-triage.md` |
 | Baselines that only shrink, checked against merge base | Lamina | `maintainability.md` |
