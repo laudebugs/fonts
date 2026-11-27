@@ -1,4 +1,6 @@
-# What three projects taught this scaffold
+# What three projects taught this scaffold, and what a fourth added
+
+The first sections cover the three projects that the scaffold was built from. The section "A fourth project added rules for asking a person" covers a later contribution, which rests on that project's own records and not on a read of its repository.
 
 - **Status:** Done · **Date:** 2026-11-26 · **Evidence as of:** November 2026
 - **Method:** one read-only agent per project read the agent instructions, docs trees, skills, CI, and tooling configs in each project's `main` worktree. Nothing was run. Each reading was partial where noted; claims about what a project does come from its files, not from its history.
@@ -56,6 +58,23 @@
 - **Rejected as domain-specific:** `lamina-story` (social posts from project history; the pattern of a verifier subagent that treats the story as untrusted data is worth reusing), `rust-best-practices`, and Build an Agent's SDK skills (`claude-agent-sdk`, `langchain`, `pi`, `anatomy`, and others).
 - **Referenced, not vendored:** `/code-review`, `/writing`, `/writing-review` live in the owner's Claude configuration.
 - Drumrolls has no skills.
+
+## A fourth project added rules for asking a person (November 2026)
+
+The fourth project is a spreadsheet import assistant, built by a manager session, five builder sessions, and one owner, where wrong output costs more than slow output. Its records and its builders' reports are the evidence. None of it was measured against a project that skipped the practice.
+
+| Practice | In the scaffold |
+|---|---|
+| Stop-and-ask rules at the top of the project file: typed yes for live calls, a denial is an answer, approvals are scoped | [docs/guidelines/stop-and-ask.md](../../guidelines/stop-and-ask.md), the "Stop and ask" agreement in `AGENTS.md` |
+| Owner decisions logged in the owner's words, with the builders' reading flagged as theirs | The entry format in `stop-and-ask.md` |
+| Fact-check log with unique row ids and a recounted totals line, resolved by script after each merge | [scripts/check-fact-log.mjs](../../../scripts/check-fact-log.mjs), [the template](../TEMPLATE-fact-check-log.md) |
+| A manager who lands every branch by commit id; handoffs carry tip, base, and squash text | [running-several-agents.md](../../guides/building-agentically/running-several-agents.md) |
+| A held ledger of tests written but not run, kept when the owner skips test runs | [correctness-first.md](../../guides/building-agentically/correctness-first.md) |
+| The model proposes, code decides: conservation, provenance, hold back never guess, untrusted input | [correctness-first.md](../../guides/building-agentically/correctness-first.md) |
+| A plan of when the product asks a person: a question budget, assumed defaults, reversible answers | [human-in-the-loop.md](../../guides/building-agentically/human-in-the-loop.md) |
+| Week-one checklist | [first-week-checklist.md](../../guides/building-agentically/first-week-checklist.md) |
+
+Not generalized from that project: the evaluation scripts, the stamp tooling that hashes a reviewed set of files, the tests that pin screen copy to a table, the todo board that shows the owner's open questions, and its stack choices. They depend on its domain or stack. Their lessons are in the guides, and their code stays in that project.
 
 ## Deliberately not generalized
 

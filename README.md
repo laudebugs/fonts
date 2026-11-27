@@ -2,7 +2,7 @@
 
 A starter for any project worked on with AI coding agents. A new repo's first session already works the way the last one ended. Use it as a **GitHub template** or clone it.
 
-It carries the practices from three real projects (Lamina PDF, Drumrolls, Build an Agent): how work is planned, claimed, built, reviewed, and recorded.
+It carries the practices from three real projects (Lamina PDF, Drumrolls, Build an Agent): how work is planned, claimed, built, reviewed, and recorded. A fourth project, a spreadsheet import assistant where wrong output costs more than slow output, added the rules for asking a person and the guides in [docs/guides/building-agentically](docs/guides/building-agentically/README.md).
 
 **Stack-agnostic.** No language, framework, or cloud is assumed. The `Makefile` has stubbed `check-code`, `test`, and `fmt` for you to fill in; the docs checks run on plain Node.
 
@@ -22,7 +22,7 @@ Then follow [docs/guides/using-this-scaffold.md](docs/guides/using-this-scaffold
 | `docs/` | Plans, todos (ready/ongoing/done), ADRs, bugs, research, guidelines, standards, guides, each with an index and a template |
 | `.agents/skills/` (+ `.claude/skills` symlink) | Skills; ships `session-name` |
 | `Makefile` | One entry point; CI runs the same targets |
-| `scripts/` | Todo board and graph check, doc-index check, worktree helpers, bare-clone setup |
+| `scripts/` | Todo board and graph check, doc-index check, fact-check log check, worktree helpers, bare-clone setup |
 | `.github/` | CI with one aggregate `gate`, dependabot with cooldown, PR and issue templates |
 | Config | `.editorconfig`, `.gitattributes`, `.gitignore`, `.env.example`, `.jscpd.json` |
 

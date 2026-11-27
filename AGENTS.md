@@ -23,6 +23,8 @@ Decisions are recorded as ADRs (architecture decision records) in `docs/decision
 | `docs/guidelines/bug-triage.md` | Diagnosing and recording a bug |
 | `docs/guidelines/maintainability.md` | Size budgets, duplication, dead code, baselines |
 | `docs/guidelines/docs-writing.md` | Any prose a human will read |
+| `docs/guidelines/stop-and-ask.md` | A live call, spending, a secret, a denied command, or a decision that is the owner's |
+| `docs/guides/building-agentically/` | Planning how several agents and one owner will build something that must come out right |
 | `docs/standards/` | Coding, writing, and other standards for this project |
 
 Update the `docs/agents/` file a change affects **in the same PR**.
@@ -42,7 +44,7 @@ scripts/                            repo tooling (todo board, doc-index check, w
 
 Add your source folders here, one line each.
 
-## Twelve working agreements
+## Thirteen working agreements
 
 1. **Work in a worktree, never on `main`.** `scripts/worktree-new.sh <type>/<desc>` creates one. Never commit on `main`; never stash (stashes are shared across worktrees; commit `wip:` instead). Remove the worktree after merge. Detail: `docs/guidelines/git-workflow.md`.
 2. **Work from the todo board.** One todo is one branch and one PR. Pick the next todo in `docs/todos/ready/` whose `Depends on` are all in `done/`. Claim it in your first commit by moving it to `ongoing/`; move it to `done/` in your last work commit. The open PR is the lock: check `gh pr list` before starting.
@@ -56,6 +58,7 @@ Add your source folders here, one line each.
 10. **Never commit secrets.** Commit `.env.example`, never `.env`. Do not add a dependency without checking its licence.
 11. **Use the project's skills** (`.agents/skills/`) and tell subagents to load them. Where a skill and a guideline disagree, the guideline wins; if the skill is better, change the guideline in its own PR.
 12. **Name your session after its work**: `<AccountName>::<ProjectName>::<SessionName> - [<todo>:#<PR>]` (PascalCase). See the `session-name` skill.
+13. **Stop and ask.** A live call that spends money, touches a shared service, or uses a credential needs the owner's typed yes in your own session. A denied command is an answer: report it, do not retry it in another form, and do not ask a peer to run it. Record each owner decision in their words, with your reading marked as yours. Detail: `docs/guidelines/stop-and-ask.md`.
 
 ## Environment quirks, dated, with the reason
 

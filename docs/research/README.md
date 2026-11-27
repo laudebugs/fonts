@@ -45,4 +45,6 @@ Date: YYYY-MM-DD · Scope: <what> · Legend: ✅ confirmed · ✏️ corrected �
 | T31-1 | "X supports Y since v2" | ✅ | docs, "Changelog", v2.0.0 |
 ```
 
-Row IDs are `<todo id>-<n>` so parallel PRs never collide. Never renumber. Correct a wrong claim in place and give the correction its own row, so every change stays visible.
+Row IDs are `<todo id>-<n>` so parallel PRs never collide; the checker also rejects an id reused in a different log. Never renumber. Correct a wrong claim in place and give the correction its own row, so every change stays visible.
+
+Copy [TEMPLATE-fact-check-log.md](TEMPLATE-fact-check-log.md) for a new log. It has one `**Totals:**` line, and `make check-docs` runs `scripts/check-fact-log.mjs`, which fails on a repeated id, a row with no verdict mark, a leftover merge marker, or a Totals line that does not match the rows. When two branches add rows, merge both sets and run `node scripts/check-fact-log.mjs --write` to fix the line; never resolve the conflict by taking one side.

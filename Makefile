@@ -8,9 +8,10 @@ help: ## List targets
 
 check: check-docs check-code ## Everything CI runs on a pull request
 
-check-docs: ## Todo board consistency and doc index checks (no network, no build)
+check-docs: ## Todo board, doc index, and fact-check log checks (no network, no build)
 	node scripts/check-todos.mjs
 	node scripts/check-doc-indexes.mjs
+	node scripts/check-fact-log.mjs
 
 check-code: ## STUB: typecheck + lint + duplication + dead-code for your stack
 	@echo "check-code: not configured yet. Add your stack's gates here (see docs/guidelines/maintainability.md)."
@@ -18,8 +19,9 @@ check-code: ## STUB: typecheck + lint + duplication + dead-code for your stack
 fmt: ## STUB: format the code
 	@echo "fmt: not configured yet."
 
-test: ## STUB: run the tests
-	@echo "test: not configured yet."
+test: ## Scaffold script tests; STUB for your stack's tests
+	node --test scripts/test/*.test.mjs
+	@echo "test: add your stack's tests here."
 
 todos: ## Print the todo board (derived, never committed)
 	node scripts/check-todos.mjs --board
