@@ -21,4 +21,6 @@ description: <when to load this skill. Agents choose from this line alone, so sa
 | Skill | Use it when |
 |---|---|
 | [`write-readable-code`](write-readable-code/SKILL.md) | Writing, refactoring, or reviewing code (copied from the owner's skills, 2026-12-03) |
+| [`make-design`](make-design/SKILL.md) | Designing or prototyping anything with a visual interface (written from the owner's design reading, 2026-12-03) |
+| [`make-design-review`](make-design-review/SKILL.md) | Reviewing a design, prototype, or built interface (written 2026-12-03) |
 | [`session-name`](session-name/SKILL.md) | Several agent sessions run in parallel and need names that show the account, project, work item, and PR each owns |
