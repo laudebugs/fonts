@@ -43,6 +43,14 @@ Conventional Commits: `type(scope): summary`. Summary is imperative, lowercase, 
 4. Prose changes: `/writing-review` after the code is final. If a prose fix changed code, run one more low review, then stop; further findings go in the PR description as follow-ups.
 5. Reviewer order: correctness and safety, API surface, boundaries, tests, then docs and style. Leave to tools what a tool can enforce.
 
+## Code is written and reviewed for readability
+
+Owner's rule, 2026-12-03. Write and refactor code by [`write-readable-code`](../../.agents/skills/write-readable-code/SKILL.md). A PR that changes code also gets that skill's readability review, alongside `/code-review`.
+
+1. Give the diff to a fresh subagent with the skill and none of the author's reasoning, because authors cannot see their own gaps.
+2. Fix each **Require** finding. Fix the others, or explain why they stand. Commit fixes apart from behaviour changes, and list each finding in the commit message.
+3. Fix a bug found on the way as a separate change with its own test.
+
 ## Squash-merge with an explicit body
 
 Squash-merge when CI is green and every finding is fixed or explained. Linear history.

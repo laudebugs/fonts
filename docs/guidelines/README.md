@@ -16,4 +16,5 @@ A rule with no script is a reviewer's call. List known violations here so a revi
 
 | Gap | Rule it breaks | Todo that closes it |
 |---|---|---|
+| The `write-readable-code` skill, kept identical to its source, has a long description and long paragraphs in its evidence file | [docs-writing.md](docs-writing.md), length limits | none yet |
 | Many headings in `docs/` are topic labels, not claims | [docs-writing.md](docs-writing.md), first rule | none yet |

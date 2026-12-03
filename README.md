@@ -20,7 +20,7 @@ Then follow [docs/guides/using-this-scaffold.md](docs/guides/using-this-scaffold
 |---|---|
 | `AGENTS.md` (+ `CLAUDE.md` symlink) | Short agent rules that route to detail docs |
 | `docs/` | Plans, todos (ready/ongoing/done), ADRs, bugs, research, guidelines, standards, guides, each with an index and a template |
-| `.agents/skills/` (+ `.claude/skills` symlink) | Skills; ships `session-name` |
+| `.agents/skills/` (+ `.claude/skills` symlink) | Skills; ships `session-name` and `write-readable-code` |
 | `Makefile` | One entry point; CI runs the same targets |
 | `scripts/` | Todo board and graph check, doc-index check, fact-check log check, worktree helpers, bare-clone setup |
 | `.github/` | CI with one aggregate `gate`, dependabot with cooldown, PR and issue templates |
@@ -28,7 +28,7 @@ Then follow [docs/guides/using-this-scaffold.md](docs/guides/using-this-scaffold
 
 ## The workflow in one paragraph
 
-Research goes in `docs/research/`, becomes a plan in `docs/plans/`, which breaks into todos in `docs/todos/ready/`. Each todo is one branch in its own git worktree and one PR; the first commit moves it to `ongoing/` (the open PR is the lock) and the last to `done/`. Every PR is reviewed with `/code-review`, fixes are recorded in commit messages, and squash-merge happens when CI's `gate` is green. Hard-to-reverse choices get an ADR (architecture decision record); diagnosed bugs get a folder in `docs/bugs/`.
+Research goes in `docs/research/`, becomes a plan in `docs/plans/`, which breaks into todos in `docs/todos/ready/`. Each todo is one branch in its own git worktree and one PR; the first commit moves it to `ongoing/` (the open PR is the lock) and the last to `done/`. Every PR is reviewed with `/code-review`, and a PR that changes code also gets the `write-readable-code` readability review. Fixes are recorded in commit messages, and squash-merge happens when CI's `gate` is green. Hard-to-reverse choices get an ADR (architecture decision record); diagnosed bugs get a folder in `docs/bugs/`.
 
 ## Where it came from
 
