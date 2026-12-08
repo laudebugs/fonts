@@ -20,7 +20,7 @@ fmt: ## STUB: format the code
 	@echo "fmt: not configured yet."
 
 test: ## Scaffold script tests; STUB for your stack's tests
-	node --test scripts/test/*.test.mjs
+	node --test scripts/test/*.test.mjs .agents/skills/*/tests/*.test.mjs
 	@echo "test: add your stack's tests here."
 
 todos: ## Print the todo board (derived, never committed)
