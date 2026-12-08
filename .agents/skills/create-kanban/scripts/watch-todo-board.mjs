@@ -4,13 +4,18 @@
 //   - a branch that can carry a claim (<claimBranchPrefix>*) or the main branch moves, or HEAD moves.
 // The page is built with --live, so an open board.html reloads itself after each rebuild (the tab, the open todo and the time step
 // stay, because they live in the URL hash; typed answers are kept in the browser).
-// Usage: node scripts/watch-todo-board.mjs [--interval 3] [--out docs/todos/board.html] [--once]
+// Usage: node scripts/watch-todo-board.mjs [--interval 3] [--out docs/todos/board.html] [--once] [--serve [port]]
 //   --interval N  seconds between two polls (default 3, at least 1)
 //   --once        build once and exit (to try the setup)
+//   --serve [N]   also serve the project folder at http://127.0.0.1:N/ (default 8765). Use it when theme.fonts.files point
+//                 outside docs/todos, or when a browser tool will not open file: pages. Only this computer can connect, and
+//                 hidden files and folders (.git, .env) are never served.
 // Stop it with Ctrl+C.
 import { execFileSync, spawnSync } from "node:child_process";
-import { existsSync, readdirSync, statSync } from "node:fs";
-import { dirname, isAbsolute, join, relative, resolve } from "node:path";
+import { createReadStream, existsSync, readdirSync, realpathSync, statSync } from "node:fs";
+import { pipeline } from "node:stream";
+import { createServer } from "node:http";
+import { dirname, extname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { escapeRegExp, loadConfig, STATES } from "./lib/todos.mjs";
 
@@ -18,23 +23,40 @@ const SETTLE_DELAY_MS = 400; // wait this long after a change so a burst of writ
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const todosDir = join(root, "docs/todos");
-const USAGE = "Usage: node scripts/watch-todo-board.mjs [--interval 3] [--out docs/todos/board.html] [--once]";
+const USAGE = "Usage: node scripts/watch-todo-board.mjs [--interval 3] [--out docs/todos/board.html] [--once] [--serve [port]]";
+const DEFAULT_PORT = 8765;
 const argv = process.argv.slice(2);
 const flag = (name) => argv.indexOf(name);
 const valueOf = (name) => (flag(name) >= 0 ? argv[flag(name) + 1] : undefined);
-const known = new Set(["--interval", "--out", "--once"]);
-const bad = argv.some((a, i) => a.startsWith("--") ? !known.has(a) : !["--interval", "--out"].includes(argv[i - 1]));
-if (bad || (flag("--interval") >= 0 && !(Number(valueOf("--interval")) > 0)) || (flag("--out") >= 0 && !valueOf("--out"))) {
+const FLAGS_WITH_A_VALUE = ["--interval", "--out"]; // --serve takes an optional port, handled by isFlagValue
+const known = new Set([...FLAGS_WITH_A_VALUE, "--once", "--serve"]);
+const isPort = (v) => /^\d+$/.test(v ?? "") && Number(v) >= 1 && Number(v) <= 65535;
+// Whether argument i is the value of the flag before it.
+const isFlagValue = (arg, i) => FLAGS_WITH_A_VALUE.includes(argv[i - 1]) || (argv[i - 1] === "--serve" && isPort(arg));
+const once = flag("--once") >= 0;
+const serving = flag("--serve") >= 0;
+const hasUnknownArgument = argv.some((arg, i) => (arg.startsWith("--") ? !known.has(arg) : !isFlagValue(arg, i)));
+const hasBadInterval = flag("--interval") >= 0 && !(Number(valueOf("--interval")) > 0);
+const lacksOutValue = flag("--out") >= 0 && !valueOf("--out");
+if (hasUnknownArgument || hasBadInterval || lacksOutValue || (serving && once)) {
   console.error(USAGE);
   process.exit(2);
 }
 const seconds = Math.max(1, Number(valueOf("--interval") ?? 3));
-const once = flag("--once") >= 0;
+const port = serving && isPort(valueOf("--serve")) ? Number(valueOf("--serve")) : DEFAULT_PORT;
+
+// The path of `path` relative to `base` when it lies inside `base`, else null.
+const pathInside = (base, path) => {
+  const rel = relative(base, path);
+  return rel === "" || rel.startsWith("..") || isAbsolute(rel) ? null : rel;
+};
+const isHidden = (rel) => rel.split(sep).some((part) => part.startsWith("."));
+
 const out = resolve(root, valueOf("--out") ?? "docs/todos/board.html");
-{
-  const rel = relative(root, out);
-  if (rel === "" || rel.startsWith("..") || isAbsolute(rel)) { console.error(`--out must name a file inside the project (${root}), but it is ${out}.\n${USAGE}`); process.exit(2); }
-}
+const outInside = pathInside(root, out);
+if (outInside === null) { console.error(`--out must name a file inside the project (${root}), but it is ${out}.\n${USAGE}`); process.exit(2); }
+// The server never serves hidden folders, so a board inside one could be built but not opened.
+if (serving && isHidden(outInside)) { console.error(`--serve cannot open a board inside a hidden folder (${outInside}).\n${USAGE}`); process.exit(2); }
 const { config } = loadConfig(root);
 // A claim branch starts with the prefix right after refs/heads/ or refs/remotes/<remote>/, and so does the main branch.
 const watched = new RegExp(`^[0-9a-f]+ refs/(?:heads/|remotes/[^/]+/)(?:${escapeRegExp(config.claimBranchPrefix)}|${escapeRegExp(config.mainBranch)}$)`);
@@ -79,8 +101,13 @@ if (!existsSync(todosDir)) {
 }
 let last = signature();
 const ok = build("first build");
-console.log(`Board: ${pathToFileURL(out).href}`);
-if (once) process.exit(ok ? 0 : 1);
+if (once) {
+  console.log(`Board: ${pathToFileURL(out).href}`);
+  process.exit(ok ? 0 : 1);
+}
+let server = null;
+if (serving) server = serveProject(port); // prints the http:// board URL once it listens
+else console.log(`Board: ${pathToFileURL(out).href}`);
 console.log(`Watching every ${seconds} s. Open the board once; it reloads itself after each rebuild. Press Ctrl+C to stop.`);
 
 let busy = false;
@@ -102,6 +129,59 @@ const timer = setInterval(() => {
     } finally { busy = false; }
   }, SETTLE_DELAY_MS);
 }, seconds * 1000);
-const stop = () => { clearInterval(timer); process.exit(0); };
+const stop = () => { clearInterval(timer); server?.close(); process.exit(0); };
 process.on("SIGINT", stop);
 process.on("SIGTERM", stop);
+
+// ---- --serve ------------------------------------------------------------------------------------------------------------
+const CONTENT_TYPES = {
+  ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
+  ".json": "application/json; charset=utf-8", ".md": "text/markdown; charset=utf-8", ".svg": "image/svg+xml",
+  ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif", ".webp": "image/webp", ".woff2": "font/woff2", ".woff": "font/woff", ".ttf": "font/ttf", ".otf": "font/otf",
+};
+
+// The file a request names, or null when it must not be served: outside the project, inside a hidden file or folder,
+// or not a file. The check runs on the real path too, so a symbolic link inside the project cannot reach a file outside it.
+const realRoot = realpathSync(root);
+const isServable = (base, path) => {
+  const rel = pathInside(base, path);
+  return rel !== null && !isHidden(rel);
+};
+function fileForRequest(url) {
+  let pathname;
+  try { pathname = decodeURIComponent(new URL(url, "http://127.0.0.1").pathname); } catch { return null; }
+  const path = resolve(root, "." + pathname);
+  if (!isServable(root, path)) return null;
+  try {
+    const realPath = realpathSync(path);
+    return isServable(realRoot, realPath) && statSync(realPath).isFile() ? realPath : null;
+  } catch { return null; }
+}
+
+// Serves the project folder to this computer only. The Host check refuses a page on another site that points its own
+// name at 127.0.0.1 (DNS rebinding) and then reads the project through it.
+function serveProject(listenPort) {
+  // A browser leaves the port out of Host when it is 80.
+  const allowedHosts = new Set([`127.0.0.1:${listenPort}`, `localhost:${listenPort}`, ...(listenPort === 80 ? ["127.0.0.1", "localhost"] : [])]);
+  const server = createServer((req, res) => {
+    if (!allowedHosts.has(req.headers.host ?? "")) { res.writeHead(421).end("Wrong host"); return; }
+    if (req.method !== "GET" && req.method !== "HEAD") { res.writeHead(405, { allow: "GET, HEAD" }).end(); return; }
+    const path = fileForRequest(req.url ?? "/");
+    if (!path) { res.writeHead(404).end("Not found"); return; }
+    res.writeHead(200, { "content-type": CONTENT_TYPES[extname(path).toLowerCase()] ?? "application/octet-stream", "cache-control": "no-store" });
+    if (req.method === "HEAD") { res.end(); return; }
+    // pipeline closes the file when the client leaves early, and a read error ends this response instead of the process.
+    pipeline(createReadStream(path), res, (error) => {
+      if (error && error.code !== "ERR_STREAM_PREMATURE_CLOSE") console.error(`[${clock()}] could not send ${req.url}: ${error.message}`);
+    });
+  });
+  server.on("error", (e) => {
+    console.error(e.code === "EADDRINUSE" ? `Port ${listenPort} is in use: pass another one after --serve.` : `The server failed: ${e.message}`);
+    process.exit(1);
+  });
+  server.listen(listenPort, "127.0.0.1", () => {
+    const boardPath = relative(root, out).split(sep).map(encodeURIComponent).join("/");
+    console.log(`Board: http://127.0.0.1:${listenPort}/${boardPath} (serving ${root} to this computer only)`);
+  });
+  return server;
+}

@@ -23,5 +23,5 @@ description: <when to load this skill. Agents choose from this line alone, so sa
 | [`write-readable-code`](write-readable-code/SKILL.md) | Writing, refactoring, or reviewing code (copied from the owner's skills, 2026-12-03) |
 | [`make-design`](make-design/SKILL.md) | Designing or prototyping anything with a visual interface (written from the owner's design reading, 2026-12-03) |
 | [`make-design-review`](make-design-review/SKILL.md) | Reviewing a design, prototype, or built interface (written 2026-12-03) |
-| [`create-kanban`](create-kanban/SKILL.md) | Setting up a todo board with claims from branches, owner decisions, and a dependency graph in a git project (the owner's skill, version 1.3.0, 2026-12-08) |
+| [`create-kanban`](create-kanban/SKILL.md) | Setting up a todo board with claims from branches, owner decisions, and a dependency graph in a git project (the owner's skill, version 1.4.0, 2026-12-08) |
 | [`session-name`](session-name/SKILL.md) | Several agent sessions run in parallel and need names that show the account, project, work item, and PR each owns |

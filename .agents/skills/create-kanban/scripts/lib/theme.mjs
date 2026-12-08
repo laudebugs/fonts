@@ -193,6 +193,7 @@ export function buildTheme(theme, { root, outDir }) {
     "--fs-h1": css(ty.h1, "1.75rem", "theme.type.h1"),
     "--fs-h2": css(ty.h2, "1.05rem", "theme.type.h2"),
     "--fs-h3": css(ty.h3, "1rem", "theme.type.h3"),
+    "--fw-body": css(ty.weightBody, "400", "theme.type.weightBody"),
     "--fw-strong": css(ty.weightStrong, "600", "theme.type.weightStrong"),
     "--fw-bold": css(ty.weightBold, "700", "theme.type.weightBold"),
     "--fw-heading": css(ty.weightHeading, "700", "theme.type.weightHeading"),

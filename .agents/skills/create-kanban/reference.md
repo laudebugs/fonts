@@ -131,7 +131,7 @@ text against the surface, the card and every tinted container (4.5:1); `primary`
 | `fonts.body`, `fonts.heading`, `fonts.mono` | system stacks | CSS font stacks. Letters, digits, spaces, commas, quotes, `.` and `-` only. Heading defaults to the body font. |
 | `fonts.files` | `[]` | `[{ "family": "Acme Sans", "path": "public/fonts/acme.woff2", "weight": "400 700", "style": "normal" }]`. The file must exist inside the project (`.woff2`, `.woff`, `.ttf`, `.otf`). The page gets an `@font-face` with a URL relative to `board.html`. Nothing is fetched from a network. |
 | `fonts.display` | `swap` | The `font-display` value of those faces. |
-| `fontStylesheet` | `""` | An `https://` stylesheet URL. Opt-in only: every viewer's browser then contacts that host (IP address and referrer leak). Prefer `fonts.files`. |
+| `fontStylesheet` | `""` | An `https://` stylesheet URL. Set it only when the owner asks after hearing the cost: every viewer's browser then contacts that host (IP address and referrer leak). Prefer `fonts.files`. |
 
 **Type, radius, density**
 
@@ -140,7 +140,7 @@ text against the surface, the card and every tinted container (4.5:1); `primary`
 | `type.base` | `16px` | Root font size; all sizes scale from it. |
 | `type.lineHeight`, `type.letterSpacing` | `1.5`, `normal` | Body text. |
 | `type.small`, `type.h1`, `type.h2`, `type.h3` | `.875rem`, `1.75rem`, `1.05rem`, `1rem` | Small text and the headings. |
-| `type.weightStrong`, `type.weightBold`, `type.weightHeading` | `600`, `700`, `700` | Emphasis, ids in the graph, headings. |
+| `type.weightBody`, `type.weightStrong`, `type.weightBold`, `type.weightHeading` | `400`, `600`, `700`, `700` | Body text, emphasis, ids in the graph, headings. |
 | `radius` | `12px` | The base corner radius. Cards use 4/3 of it, chips and inputs 2/3, the panel 20px, buttons are pills when it is 10px or more, else this radius. |
 | `density` | `default` | `compact` (0.92), `default` (1) or `comfortable` (1.08): scales the root size, so spacing and text scale together. There is no separate spacing key. |
 
@@ -182,7 +182,7 @@ record where each value came from.
   surface: the page background. card: the raised surface (cards, dialogs). text: the body text colour. If the project names `muted` or `border`, set `onSurfaceVariant` or `outlineVariant`.
 - Resolve `var()` chains and `rgb(var(--x))` triplets to a final colour. Write `#hex` where possible so the contrast check can run.
 - Dark mode present in the project: write both objects. Absent: `"dark": null` and say so. Dark-only product: `"light": null`.
-- Fonts: the first family of the project's stack is the target. A local file in the repository becomes `fonts.files`. A hosted font becomes the nearest system stack, and the table says "system stack instead of X".
+- Fonts: the first family of the project's stack is the target. A local file in the repository becomes `fonts.files`. A hosted font is fetched as files only on the owner's yes (SKILL.md step 2.3); otherwise it becomes the nearest system stack, and the table says "system stack instead of X".
 - Components: read heights as fixed `height`/`min-height`; paddings as the horizontal padding; keep the project's radius even when it is 0 (a square-cornered product gets square buttons: set `button.radius` to `0`).
 - Show the table (SKILL.md step 2.5): token, light, dark, source. Ask only about missing or ambiguous values.
 - Verify (SKILL.md step 7.4): open the page beside the project's UI, in both modes when both exist; with a browser tool, compare computed styles of one button, chip, card and input, and report differences that stay (for example fixed line heights, icon sets).
@@ -200,7 +200,7 @@ They use only Node (18 or newer) and `git` (read-only commands). Exit status 0 i
 | `node scripts/build-todo-index.mjs --dry-run` | Writes nothing; lists the Markdown files (and the README) that a plain run would change, with the number of links. A plain run prints how many files it changed. It rewrites todo links in `docs/**/*.md` and the root `*.md`, not only in `docs/todos`. |
 | `node scripts/check-board-page.mjs [FILE]` | Parses every inline script of a generated page and the data block. Portable; needs no browser. |
 | `node scripts/build-todo-board.mjs [--out FILE] [--live]` | Writes the board page (default `docs/todos/board.html`). `--live` adds a poller and writes the sidecar `board.live.js` next to the page. |
-| `node scripts/watch-todo-board.mjs [--interval N] [--out FILE] [--once]` | Builds once, prints the `file://` URL, then polls every N seconds (default 3, minimum 1) and rebuilds on change. `--once` builds and exits. Ctrl+C stops it. |
+| `node scripts/watch-todo-board.mjs [--interval N] [--out FILE] [--once] [--serve [PORT]]` | Builds once, prints the board URL, then polls every N seconds (default 3, minimum 1) and rebuilds on change. `--once` builds and exits. `--serve` also serves the project folder at `http://127.0.0.1:PORT/` (default 8765) to this computer only, and prints that URL instead of the `file://` one: use it when `theme.fonts.files` point outside `docs/todos`. It never serves hidden files or folders. It cannot be combined with `--once`. Ctrl+C stops it. |
 
 Watch signature: the name, mtime and size of each todo file; mtime and size of `owner-decisions.json`, `board-notes.json`,
 `board.config.json`; the object ids of every branch whose name starts with `claimBranchPrefix` right after `refs/heads/` or `refs/remotes/<remote>/`, and of the main branch;

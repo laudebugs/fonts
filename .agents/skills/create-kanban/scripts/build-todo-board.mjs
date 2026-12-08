@@ -44,7 +44,7 @@
 //   docs/todos/board-notes.json (gitignored): { "managerNotes": [text], "ownerTodos": [todo id] }
 // Every problem that makes the board less complete is shown in a banner on the page, not only on the console.
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { basename, dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { escapeRegExp, loadConfig, STATES, todoTools } from "./lib/todos.mjs";
@@ -613,11 +613,12 @@ const sessionCard = (name, items) => `<div class="card"><h3>${esc(name)}</h3>${i
 const others = doingList.filter((t) => !SESSIONS.some((s) => owns(s)(t)));
 const banner = warnings.length ? `<section class="banner" role="status"><strong>This board may be incomplete.</strong><ul>${warnings.map((w) => `<li>${esc(w)}</li>`).join("")}</ul></section>` : "";
 
+// Keep this card markup in step with the copy that renderBoard builds in the page for a past step.
 const trackStats = Object.entries(TRACK).map(([k, v]) => {
   const items = list.filter((t) => t.track === k);
   const d = items.filter((t) => t.state === "done").length, g = items.filter((t) => t.state === "doing").length;
   const p = items.length ? Math.round((d / items.length) * 100) : 0;
-  return `<div class="card trk"><div class="small"><strong>${esc(v)}</strong></div><div class="small">${d} of ${items.length} done (${p}%)${g ? `, ${g} in progress` : ""}</div><div class="progress" role="progressbar" aria-valuenow="${d}" aria-valuemin="0" aria-valuemax="${items.length}" aria-label="${esc(v)} done"><span style="width:${p}%"></span></div></div>`;
+  return `<div class="card trk"><div class="small"><button type="button" class="track-name" data-trackcard="${esc(k)}" aria-pressed="false"><strong>${esc(v)}</strong></button></div><div class="small">${d} of ${items.length} done (${p}%)${g ? `, ${g} in progress` : ""}</div><div class="progress" role="progressbar" aria-valuenow="${d}" aria-valuemin="0" aria-valuemax="${items.length}" aria-label="${esc(v)} done"><span style="width:${p}%"></span></div></div>`;
 }).join("");
 const affected = (a) => (todos.has(a) ? link(a) : `<span class="mono">${esc(a)}</span>`);
 const decisionItem = (d) => `<li class="dec" id="dec-${esc(d.id)}" tabindex="-1" data-id="${esc(d.id)}">
@@ -1132,6 +1133,12 @@ const applyBoard = (keepOpen) => {
   const filtering = track !== "all" || q !== "" || hiddenColumns.size > 0;
   $$(".pill[data-col]", board).forEach((b) => b.setAttribute("aria-pressed", String(!hiddenColumns.has(b.dataset.col))));
   $(".pill[data-colall]", board).setAttribute("aria-pressed", String(hiddenColumns.size === 0));
+  $$(".pill[data-track]", board).forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.track === track)));
+  $$("[data-trackcard]", board).forEach((b) => {
+    const isActive = b.dataset.trackcard === track;
+    b.setAttribute("aria-pressed", String(isActive));
+    b.closest(".trk").classList.toggle("active", isActive);
+  });
   let shown = 0;
   $$(".todo").forEach((el) => { el.hidden = !((track === "all" || el.dataset.track === track) && (!q || el.dataset.text.includes(q))); });
   cols.forEach((c) => {
@@ -1147,9 +1154,16 @@ const applyBoard = (keepOpen) => {
     : filtering ? shown + " of " + ORDER.length + " todos shown." : ORDER.length + " todos shown.";
   if ($("#shown").textContent !== text) $("#shown").textContent = text;
 };
-$$(".pill[data-track]", board).forEach((b) => b.addEventListener("click", () => {
-  track = b.dataset.track; $$(".pill[data-track]", board).forEach((x) => x.setAttribute("aria-pressed", String(x === b))); applyBoard();
-}));
+// One listener for the track pills and the track cards, on the panel, because the cards are rebuilt when the step changes.
+// A click on the active card shows every track again.
+board.addEventListener("click", (e) => {
+  const card = e.target.closest("[data-trackcard]");
+  const pill = e.target.closest(".pill[data-track]");
+  if (card) track = card.dataset.trackcard === track ? "all" : card.dataset.trackcard;
+  else if (pill) track = pill.dataset.track;
+  else return;
+  applyBoard();
+});
 $$(".pill[data-col]", board).forEach((b) => b.addEventListener("click", () => {
   const k = b.dataset.col;
   if (hiddenColumns.has(k)) hiddenColumns.delete(k); else hiddenColumns.add(k);
@@ -1654,9 +1668,10 @@ function renderBoard() {
       const tone = key === "doing" ? "primary" : key === "owner" ? "attn" : key === "done" ? "ok" : "", lab = ids.length + " · " + pcOf(ids.length, total) + "%";
       c.innerHTML = "<summary><h2>" + esc(title) + '</h2><span class="chip ' + tone + ' count" data-total="' + ids.length + '" data-label="' + lab + '">' + lab + '</span></summary><p class="small muted hint">' + esc(hint) + "</p>" + (ids.length ? ids.map(cardPast).join("") : '<p class="small muted empty">Nothing here.</p>');
     });
+    // Keep this card markup in step with trackStats in the build script.
     $(".tracks").innerHTML = Object.keys(DATA.track).map((k) => {
       const items = ORDER.filter((id) => TODOS[id].track === k), d = items.filter((id) => TODOS[id].state === "done").length, g = items.filter((id) => TODOS[id].state === "doing").length, p = pcOf(d, items.length), name = DATA.track[k];
-      return '<div class="card trk"><div class="small"><strong>' + esc(name) + '</strong></div><div class="small">' + d + " of " + items.length + " done (" + p + "%)" + (g ? ", " + g + " in progress" : "") + '</div><div class="progress" role="progressbar" aria-valuenow="' + d + '" aria-valuemin="0" aria-valuemax="' + items.length + '" aria-label="' + esc(name) + ' done"><span style="width:' + p + '%"></span></div></div>';
+      return '<div class="card trk"><div class="small"><button type="button" class="track-name" data-trackcard="' + esc(k) + '" aria-pressed="false"><strong>' + esc(name) + '</strong></button></div><div class="small">' + d + " of " + items.length + " done (" + p + "%)" + (g ? ", " + g + " in progress" : "") + '</div><div class="progress" role="progressbar" aria-valuenow="' + d + '" aria-valuemin="0" aria-valuemax="' + items.length + '" aria-label="' + esc(name) + ' done"><span style="width:' + p + '%"></span></div></div>';
     }).join("");
   }
   $$(".todo", board).forEach((el) => {
@@ -1910,7 +1925,7 @@ ${fontLink}
 ${tokens}
 
 *{box-sizing:border-box}
-body{margin:0;background:var(--surface);color:var(--on-surface);font:1rem/var(--lh) var(--font);letter-spacing:var(--ls)}
+body{margin:0;background:var(--surface);color:var(--on-surface);font:var(--fw-body) 1rem/var(--lh) var(--font);letter-spacing:var(--ls)}
 h1,h2,h3{font-family:var(--font-heading);font-weight:var(--fw-heading)}h1{font-size:var(--fs-h1);margin:0 0 .25rem}h2{font-size:var(--fs-h2);margin:0}h3{font-size:var(--fs-h3);margin:0 0 .35rem}p{margin:0 0 .5rem}
 a{color:var(--primary)}:focus-visible{outline:var(--focus-w) solid var(--focus-color);outline-offset:var(--focus-offset);border-radius:var(--r-xs)}
 .modesw{display:flex;gap:.4rem;flex-wrap:wrap;margin:.4rem 0 0}.mono{font-family:var(--font-mono)}.muted{color:var(--on-surface-variant)}.small{font-size:var(--fs-small)}
@@ -1930,6 +1945,8 @@ a{color:var(--primary)}:focus-visible{outline:var(--focus-w) solid var(--focus-c
 .panels ul{margin:.25rem 0 0;padding-left:1.1rem}.panels li{margin-bottom:.35rem}
 .panels .card a.mono{display:inline-flex;align-items:center;min-height:44px}
 .tracks{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;margin:1rem 0}.trk{padding:.7rem 1rem}
+.track-name{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;cursor:pointer;text-align:left;min-height:24px}.track-name:hover strong{text-decoration:underline}
+.trk.active{outline:2px solid var(--primary);outline-offset:-1px}
 .decs{list-style:none;margin:.75rem 0;padding:0}.dec{border:var(--card-border);border-radius:var(--r);padding:.8rem 1rem;margin-bottom:.75rem;background:var(--surface-low)}
 .dec.flash,.answered li.flash{background:var(--primary-container);outline:2px solid var(--primary)}
 .answered li{padding:.15rem .3rem;border-radius:var(--r-sm)}
@@ -2150,7 +2167,11 @@ ${script}
 </script>${liveScript}</body></html>
 `;
 mkdirSync(dirname(out), { recursive: true });
-writeFileSync(out, html);
+// Write beside the page, then rename: a browser or the watcher's server never reads a half-written page. The temp name is
+// this build's own, so a build by hand during a watcher rebuild cannot move the other's file away.
+const tempOut = `${out}.${process.pid}.tmp`;
+writeFileSync(tempOut, html);
+renameSync(tempOut, out);
 if (live) writeFileSync(liveFile, `window.__boardBuild = ${JSON.stringify(buildId)};\n`);
 console.log(`History of ${MAIN}: ${hasHistory ? histData.snaps.length : 0} snapshot(s) from ${hist0.commits} commit(s) in ${(histMs / 1000).toFixed(1)} s.`);
 console.log(`Branch claims read: ${applied} applied of ${[...claims.values()].flat().length}; ${warnings.length} warning(s).`);

@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 const SKILL = fileURLToPath(new URL("..", import.meta.url));
@@ -70,4 +70,33 @@ test("the board has a column filter with one toggle per column", () => {
     assert.ok(new RegExp(`<details class="col ${column}"[^>]* data-col="${column}"`).test(html), `the ${column} column has no data-col`);
   }
   assert.ok(html.includes("data-colall"), "no All toggle");
+});
+
+test("each track card's name is a filter button, escaped", () => {
+  const root = makeProject({ tracks: [{ prefix: "T", label: INJECTED }, { prefix: "D", label: "Design" }] });
+  assert.equal(board(root).status, 0);
+  const html = readFileSync(join(root, "docs", "todos", "board.html"), "utf8");
+  assert.ok(html.includes('class="track-name" data-trackcard="T" aria-pressed="false"'), "no button for the T track card");
+  assert.ok(html.includes('class="track-name" data-trackcard="D" aria-pressed="false"><strong>Design</strong>'), "no button for the D track card");
+  assert.ok(!html.includes(INJECTED), "a raw <img> tag from a track label is in the page");
+});
+
+test("type.weightBody sets the weight of body text", () => {
+  const root = makeProject({ theme: { ...JSON.parse(readFileSync(join(SKILL, "templates", "board.config.json"), "utf8")).theme, type: { weightBody: "300" } } });
+  assert.equal(board(root).status, 0);
+  const html = readFileSync(join(root, "docs", "todos", "board.html"), "utf8");
+  assert.ok(html.includes("--fw-body:300"), "the weight is not in the page's tokens");
+  assert.ok(html.includes("font:var(--fw-body) 1rem"), "body text does not use the weight");
+});
+
+test("two builds at once both succeed", async () => {
+  const root = makeProject();
+  const build = () => new Promise((resolveBuild) => {
+    spawn(process.execPath, [join(root, "scripts", "build-todo-board.mjs")], { cwd: root, stdio: "ignore" }).on("exit", resolveBuild);
+  });
+  for (let round = 0; round < 8; round += 1) {
+    const codes = await Promise.all([build(), build(), build()]);
+    assert.deepEqual(codes, [0, 0, 0], `round ${round}: a build failed`);
+  }
+  assert.deepEqual(readdirSync(join(root, "docs", "todos")).filter((f) => f.endsWith(".tmp")), [], "a temp file was left behind");
 });

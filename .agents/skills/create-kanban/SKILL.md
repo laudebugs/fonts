@@ -1,11 +1,11 @@
 ---
 name: create-kanban
 description: Set up a kanban / todo board (a work tracker) in any git project, with todos as Markdown files in ready/ongoing/done folders, claims shown from branches, owner decisions with answer boxes, a dependency graph, a time slider over the main branch's history, a watch mode, and a look that follows the project's own design system (colours in light and dark, fonts, components). Use when the user wants a kanban or todo board or work tracker for a project, wants to follow work in progress (who has claimed what, on which branch), or wants todos as files with claims and owner decisions.
-version: 1.3.0
+version: 1.4.0
 updated: 2026-12-08
 ---
 
-# create-kanban (version 1.3.0, 2026-12-08)
+# create-kanban (version 1.4.0, 2026-12-08)
 
 Installs a work tracker into the current git project. It is plain files plus Node scripts (Node 18 or newer, no packages, no network):
 
@@ -60,10 +60,22 @@ The board must look like the product it tracks. Derive the theme from the projec
    - Both modes exist: ship both. The board follows the system setting and shows a Light / Dark / System switch whose choice is kept under `storageKey`. If the project switches by a class or attribute, copy that convention into `theme.modeSwitch`.
    - One mode only: ship only that mode (`"dark": null`, or `"light": null` for a dark-only product). Do not invent the other. Say so.
    - Both modes but one incomplete: leave the missing keys out; the build derives them from the other mode and adjusts for contrast. List those in the table.
-3. **Fonts.** Read body, heading and mono families, sizes, weights, line heights, letter spacing. If the project ships the font files
-   locally (`.woff2`, `.woff`, `.ttf`, `.otf`), reference them in `theme.fonts.files` by a path inside the project (the page gets an
-   `@font-face` with a relative URL). If the font is only available from a web host, use the nearest system stack and say so. Never
-   add a network font on your own.
+3. **Fonts.** Read body, heading and mono families, with their sizes, line heights and letter spacing. Map the weights onto
+   `theme.type.weightBody` and `theme.type.weightHeading`: a design whose headings are 500 needs `"weightHeading": "500"`, because
+   the default 700 looks heavier beside it.
+   - **The project ships the font files** (`.woff2`, `.woff`, `.ttf`, `.otf`): reference them in `theme.fonts.files` by a path
+     inside the project. The page gets an `@font-face` with a URL relative to `board.html`.
+   - **The design names a font, but the project ships no files:** say so, then ask the owner whether to fetch them, naming each
+     family, its source, its licence and its download size. Fetch nothing until the owner says yes. Prefer Fontsource
+     (`npm pack @fontsource/<family>`), whose fonts are open-licensed. Copy only the weights and subsets the design uses, as WOFF2.
+     Save them in the folder the app serves its fonts from (for example `public/fonts/`), so the board and the app share one copy.
+     Put each family's licence file beside them.
+   - **A font under the ITF Free Font License,** which Fontshare uses: that licence forbids subsetting or converting the font and
+     committing it to a public repository. Tell the owner these limits before fetching one.
+   - **The owner declines, or no open-licensed copy exists:** use the nearest system stack and say so.
+
+   Never link a hosted font stylesheet (for example a Google Fonts `<link>`) unless the owner asks for one after hearing the cost
+   below: every viewer's browser would then contact that host.
 4. **Components.** Read how the project styles buttons (height, padding, radius, weight, size), chips and pills, cards (radius, border,
    shadow, padding), inputs, tabs, focus ring, side panels, plus corner radius and density. Look at one or two real components or the
    library's theme. Map them onto `theme.components`, `theme.radius`, `theme.density`, `theme.type`. Keys and defaults: reference.md.
@@ -202,22 +214,26 @@ node scripts/build-todo-board.mjs            # expect "Wrote .../docs/todos/boar
 
 ## 7. Open the board and verify it
 
-1. Open it: `open docs/todos/board.html` (macOS), `xdg-open` (Linux), `start` (Windows). Give the user the `file://` URL too.
+1. Open it: `open docs/todos/board.html` (macOS), `xdg-open` (Linux), `start` (Windows). Use the server instead in two cases:
+   `theme.fonts.files` point outside `docs/todos`, or your browser tool will not open `file:` pages. Then run
+   `node scripts/watch-todo-board.mjs --serve` and open the URL it prints. The server serves the project folder, so the font paths
+   resolve. Give the user the URL.
 2. Check the page parses, without a browser or shell quoting: `node scripts/check-board-page.mjs` (expect "page scripts: 3 checked, syntax ok").
 3. Check what it shows: three todos (1 done, 1 in progress, 1 waiting); an arrow T1 to T2 to D1 on the Relationships tab; the Questions tab shows `Q-001` (with owner decisions); the claimed sample shows "Sample".
 4. **Compare the look with the project.** Open the page and the project's own UI (a running app, a screenshot, or its stylesheet) and compare the page colours, button and chip shapes, card edges, input height and text sizes. With a browser tool, take screenshots in light and dark (emulate `prefers-color-scheme`), and click the Light / Dark / System switch. Without a browser tool, say so and compare the computed values from the config against the project's tokens. Report any difference you cannot remove (for example an icon set the board cannot use: it draws its own inline icons).
-5. Read the warning banner at the top of the page. Contrast corrections: report them (step 2.6). A banner about the time slider is expected until the history is long enough (below). Any other warning is a setup problem to fix now.
-6. **The time slider needs at least two steps.** A step is a commit on the main branch that changed the todos (or the decisions), and the live state counts as the last step. So commit the setup, then make a second commit that changes a todo (move one, edit a title), and the slider appears. One commit shows it only when the working tree differs from it (an uncommitted edit, or a claim on a branch).
-7. Ask before committing. Stage named files, never `git add -A`: `docs/todos/`, `scripts/`, the ignore file, the run-command file, the AGENTS.md/CLAUDE.md change. Tell the user how to remove the samples: delete the three `*-sample-*.md` files and `Q-001`, then run `node scripts/build-todo-index.mjs`.
+5. **Check that each font loaded,** not only that the CSS names it. After `await document.fonts.ready`, run `[...document.fonts].filter((f) => f.status === "loaded").map((f) => f.family)`. Compare the list with the families in `theme.fonts` (body, heading, mono) and `theme.fonts.files`. A missing family fell back to the system stack, so check its path. Without a browser tool, tell the user this check was not run.
+6. Read the warning banner at the top of the page. Contrast corrections: report them (step 2.6). A banner about the time slider is expected until the history is long enough (below). Any other warning is a setup problem to fix now.
+7. **The time slider needs at least two steps.** A step is a commit on the main branch that changed the todos (or the decisions), and the live state counts as the last step. So commit the setup, then make a second commit that changes a todo (move one, edit a title), and the slider appears. One commit shows it only when the working tree differs from it (an uncommitted edit, or a claim on a branch).
+8. Ask before committing. Stage named files, never `git add -A`: `docs/todos/`, `scripts/`, the ignore file, the run-command file, the AGENTS.md/CLAUDE.md change. Tell the user how to remove the samples: delete the three `*-sample-*.md` files and `Q-001`, then run `node scripts/build-todo-index.mjs`.
 
 ## 8. Following work in progress
 
 Tell the user:
 
 - **Claims come from branches.** A branch `<claimBranchPrefix><ID>-<slug>` (for example `todo/T3-add-login`), local or remote-tracking, whose copy of the todo file is in `ongoing/` with **Claimed by** filled in, makes the todo "In progress" even while main still has it in `ready/`. The card and the panel show the claimant (the name before `[session id]`), the branch, the claim date and the last commit. A branch whose file is in `done/` shows "finished, awaiting merge". Two claimants on branches of one todo show "claimed twice". **The todo file must already be committed on the main branch** before a claim branch can show it: a branch for a todo that main does not know is reported in the warning banner and `--check`, and shown nowhere else. Create todos on main first, then branch.
-- **Filters on the Todo board.** A Columns row shows or hides each column (In progress, Needs the owner, Ready, Waiting, Done; "All" shows them all again), kept in that browser under `<storageKey>-columns`. A Track row and a search box narrow the todos inside the shown columns.
+- **Filters on the Todo board.** A Columns row shows or hides each column (In progress, Needs the owner, Ready, Waiting, Done; "All" shows them all again), kept in that browser under `<storageKey>-columns`. A Track row and a search box narrow the todos inside the shown columns. Each track's progress card filters too: click its name to show only that track, and click it again to show all.
 - **Time slider.** Above the Todo board and Relationships tabs: one step for each main-branch commit that changed the board; Back, Forward, Play (three speeds), a strip with the done count over time, "Back to now". Old steps show the files of main only; claims on branches show at Now. The step is in the URL: `#board&t=<short sha>`.
-- **Watch mode.** `node scripts/watch-todo-board.mjs` (or `board:watch` / `board-watch`) polls every 3 seconds and rebuilds when a todo file, a claim branch, the main branch, HEAD, `owner-decisions.json`, `board-notes.json` or the config changes. It prints the board URL; the open page reloads itself. Stop with Ctrl+C. Without it, rebuild by hand after each merge.
+- **Watch mode.** `node scripts/watch-todo-board.mjs` (or `board:watch` / `board-watch`) polls every 3 seconds and rebuilds when a todo file, a claim branch, the main branch, HEAD, `owner-decisions.json`, `board-notes.json` or the config changes. It prints the board URL; the open page reloads itself. With `--serve [port]` it also serves the project folder at `http://127.0.0.1:8765/` (or the port given) to this computer only; hidden files and folders such as `.env` and `.git` are never served. Stop with Ctrl+C. Without it, rebuild by hand after each merge.
 - **Colour mode.** With both modes the page has a Light / Dark / System switch, remembered in that browser.
 - **Owner decisions.** Open ones appear in "Questions for you" with option buttons, a note box and "Copy my answers"; the owner pastes the copy to the manager (or edits `owner-decisions.json`), who records `answer`, `status: "answered"` and `answeredOn`.
 - **Deep links:** `#todo=T3`, `#board`, `#graph`, `#questions`, plus `&t=<sha>` (reference.md).
@@ -229,7 +245,7 @@ Tell the user:
 |---|---|
 | Banner: "The history of main is incomplete or unreadable (a shallow clone ...)", no slider | `git rev-parse --is-shallow-repository` prints `true`. Run `git fetch --unshallow`. The rest of the board works. |
 | Banner: "The repository has no commits yet" / "The branch X was not found" | Commit once, or set `mainBranch` to the real name (`master`, `trunk`). |
-| No slider and no banner | Fewer than two steps (see 7.6). Commit another change to a todo. |
+| No slider and no banner | Fewer than two steps (see 7.7). Commit another change to a todo. |
 | A claim does not show | The branch is named `<claimBranchPrefix><ID>-<slug>` with an id that matches `idPattern` (case-sensitive: `todo/t3-x` does not match `T3`); the todo file exists on main; the file on the branch is in `ongoing/` (or `done/`) with **Claimed by** set. Check `git for-each-ref refs/heads/ refs/remotes/` and `git ls-tree -r --name-only <branch> docs/todos/`. Another machine's branch counts after `git fetch`. |
 | "no ID in the table", "the ID X does not match idPattern", "file name does not start with X-" | The `ID` row must hold the id, the file must be `<ID>-<slug>.md`, and the id must match the config. A todo the board cannot read is skipped, with a warning. |
 | `Status is "ready" but the folder is ongoing` | The Status row differs from the folder. The folder wins on the board; `--check` fails until you fix the row. |
