@@ -4,3 +4,4 @@ External specs, vendored docs, and reading lists. Cite the version and the date 
 
 | Item | What |
 |---|---|
+| [font-sources.md](font-sources.md) | Where to get fonts (Fontsource, Google Fonts, Fontshare, Bunny Fonts, libre foundries), and what each licence allows |
