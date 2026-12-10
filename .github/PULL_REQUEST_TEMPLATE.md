@@ -11,6 +11,8 @@
 <!-- What you ran and saw. For UI: browser, viewport, theme. Mark checks you could not run as pending. -->
 
 - [ ] `make check` and `make test` green
+- [ ] Tests sit at the lowest level that can fail; a new browser test names the lower-level test of the same rule, or says none exists ([testing standards](../docs/standards/testing.md))
+- [ ] Test-count baseline updated, if the project has the count check
 - [ ] Docs updated in this PR (`docs/agents/`, indexes, plan, ADR status)
 - [ ] `/code-review` run; findings and fixes in commit messages
 - [ ] If code changed: written by `write-readable-code`; readability review run, findings fixed or explained

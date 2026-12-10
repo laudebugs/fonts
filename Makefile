@@ -8,10 +8,14 @@ help: ## List targets
 
 check: check-docs check-code ## Everything CI runs on a pull request
 
-check-docs: ## Todo board, doc index, and fact-check log checks (no network, no build)
+check-docs: ## Todo board, doc index, fact-check log, and conflict-marker checks (no network, no build)
 	node scripts/check-todos.mjs
 	node scripts/check-doc-indexes.mjs
 	node scripts/check-fact-log.mjs
+	@# A merge's conflict markers start a line, e.g. "<<<<<<< HEAD". git grep exits 1 when it finds none.
+	@git grep -nIE '^(<{7}|>{7}) ' -- .; status=$$?; \
+	if [ $$status -eq 0 ]; then echo "check-docs: a merge left conflict markers in the files above"; exit 1; fi; \
+	if [ $$status -ne 1 ]; then echo "check-docs: git grep failed (status $$status), so conflict markers were not checked"; exit 1; fi
 
 check-code: ## STUB: typecheck + lint + duplication + dead-code for your stack
 	@echo "check-code: not configured yet. Add your stack's gates here (see docs/guidelines/maintainability.md)."
@@ -19,8 +23,11 @@ check-code: ## STUB: typecheck + lint + duplication + dead-code for your stack
 fmt: ## STUB: format the code
 	@echo "fmt: not configured yet."
 
+# CI sets RUN_TOOLING_TESTS=false when a PR leaves scripts/, .agents/skills/ and this Makefile alone
+# (docs/standards/testing.md, "A test of repository tooling runs only when that tooling changes").
 test: ## Scaffold script tests; STUB for your stack's tests
-	node --test scripts/test/*.test.mjs .agents/skills/*/tests/*.test.mjs
+	@if [ "$(RUN_TOOLING_TESTS)" = false ]; then echo "test: tooling tests skipped (RUN_TOOLING_TESTS=false)"; \
+	else node --test scripts/test/*.test.mjs .agents/skills/*/tests/*.test.mjs; fi
 	@echo "test: add your stack's tests here."
 
 todos: ## Print the todo board (derived, never committed)

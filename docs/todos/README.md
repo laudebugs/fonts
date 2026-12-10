@@ -12,7 +12,7 @@ The work board. **One todo is one pull request.** The folder is the state.
 
 - File: `<ID>-<kebab-slug>.md`. Copy [TEMPLATE.md](TEMPLATE.md). IDs are a letter per plan or round plus a number (`B4`); split with a suffix (`B4a`, `B4b`).
 - The `Status` field must equal the folder. A banner such as "On hold" overrides `Depends on`. A folder name never clears a gate.
-- **Claim by PR.** Your first commit moves the file `ready/` -> `ongoing/` (use `[skip ci]`). The open PR is the lock: check `gh pr list`. Your last work commit moves it to `done/`.
+- **Claim by PR.** Your first commit moves the file `ready/` -> `ongoing/`; open the PR as a draft ([git workflow](../guidelines/git-workflow.md)). The open PR is the lock: check `gh pr list`. Your last work commit moves it to `done/`.
 - `Depends on` is the only record of ordering. There is no `Blocks` row.
 - **The board is derived.** `make todos` prints it. Never commit one: it would change in every PR that moves a todo and make open PRs conflict.
 - `make check-docs` fails on: status not matching folder, unknown dependency, a cycle, a done todo that depends on an unfinished one, a `Blocks` row.

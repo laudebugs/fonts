@@ -33,7 +33,7 @@ Conventional Commits: `type(scope): summary`. Summary is imperative, lowercase, 
 - The title is a Conventional Commit line: it becomes the squash commit.
 - Description: Summary, what changed, sources and decisions, Test plan.
 - Docs change in the same PR as the code.
-- Claim a todo by opening the PR at once, with a first commit that moves the todo to `ongoing/` marked `[skip ci]`.
+- Claim a todo by opening the PR at once, as a draft, with a first commit that moves the todo to `ongoing/`. A draft runs only the quick CI lane, so the claim costs little. Never write a skip-CI marker in a commit message ([CI and release](../agents/ci-and-release.md)).
 
 ## Review
 
@@ -53,13 +53,13 @@ Owner's rule, 2026-12-03. Write and refactor code by [`write-readable-code`](../
 
 ## Squash-merge with an explicit body
 
-Squash-merge when CI is green and every finding is fixed or explained. Linear history.
+Squash-merge when every finding is fixed or explained and every check on the latest head is done. "Merge only when every check is done on the latest head" in [CI and release](../agents/ci-and-release.md) lists the four conditions and a guard command. Linear history.
 
 ```sh
 gh pr merge <PR#> --squash --delete-branch --body "<summary of the change>"
 ```
 
-**Always pass `--body`.** The default squash body lists every commit message, including the claim commit's `[skip ci]`, which would skip every workflow on `main`.
+**Always pass `--body`.** The default squash body lists every commit message, so a skip-CI marker in any of them would skip `main`'s CI run.
 
 ## Clean up
 

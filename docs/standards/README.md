@@ -7,3 +7,4 @@ Open every standards doc with its scope (what it covers and does not) and "`AGEN
 | Standard | Covers |
 |---|---|
 | [TEMPLATE.md](TEMPLATE.md) | Skeleton to copy for a new standards doc |
+| [testing.md](testing.md) | What a test proves, at which level, and the budgets that keep `make test` fast |
