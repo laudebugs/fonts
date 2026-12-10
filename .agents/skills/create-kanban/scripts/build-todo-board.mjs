@@ -94,11 +94,13 @@ function sectionsOf(text) { // [[heading, markdown]], without the Definition of 
   }
   return out;
 }
+// A README.md indexes its folder; it is not a todo.
+const isTodoFile = (f) => f.endsWith(".md") && f !== "README.md";
 const todos = new Map();
 for (const folder of STATES) {
   const dir = join(todosDir, folder);
   if (!existsSync(dir)) continue;
-  for (const f of readdirSync(dir).filter((x) => x.endsWith(".md")).sort()) {
+  for (const f of readdirSync(dir).filter(isTodoFile).sort()) {
     const text = readFileSync(join(dir, f), "utf8");
     const t = parseTodo(text, folder, f);
     if (!t.id) { warnings.push(`${folder}/${f} has no ID in its table, so the board skips it.`); continue; }
@@ -611,7 +613,9 @@ const doingList = list.filter((t) => t.state === "doing");
 const owns = (name) => (t) => (t.claimants || [who(t.claimedBy)]).some((n) => n.toLowerCase() === name.toLowerCase());
 const sessionCard = (name, items) => `<div class="card"><h3>${esc(name)}</h3>${items.length ? items.map((t) => `<p><a class="mono" href="#todo=${esc(t.id)}">${esc(t.id)}</a> ${esc(t.title)}</p>${t.lastCommit ? `<p class="small muted">${esc(t.lastCommit)}</p>` : ""}`).join("") : '<p class="muted">No claimed todo right now.</p>'}</div>`;
 const others = doingList.filter((t) => !SESSIONS.some((s) => owns(s)(t)));
-const banner = warnings.length ? `<section class="banner" role="status"><strong>This board may be incomplete.</strong><ul>${warnings.map((w) => `<li>${esc(w)}</li>`).join("")}</ul></section>` : "";
+// Folded by default: a long list of warnings would push the board below the fold.
+const warningCount = `${warnings.length} warning${warnings.length === 1 ? "" : "s"}`;
+const banner = warnings.length ? `<details class="banner"><summary><strong>This board may be incomplete.</strong> (${warningCount})</summary><ul>${warnings.map((w) => `<li>${esc(w)}</li>`).join("")}</ul></details>` : "";
 
 // Keep this card markup in step with the copy that renderBoard builds in the page for a past step.
 const trackStats = Object.entries(TRACK).map(([k, v]) => {
@@ -1932,7 +1936,7 @@ a{color:var(--primary)}:focus-visible{outline:var(--focus-w) solid var(--focus-c
 .vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .wrap{max-width:1500px;margin:0 auto;padding:1.25rem 1rem 3rem}
 .top{display:flex;gap:1rem;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;margin-bottom:1rem}
-.banner{background:var(--secondary-container);color:var(--on-secondary-container);border-radius:var(--r);padding:.75rem 1rem;margin-bottom:1rem}.banner ul{margin:.25rem 0 0;padding-left:1.1rem}
+.banner{background:var(--secondary-container);color:var(--on-secondary-container);border-radius:var(--r);padding:.75rem 1rem;margin-bottom:1rem}details.banner>summary{cursor:pointer}.banner ul{margin:.25rem 0 0;padding-left:1.1rem}
 .chip{display:inline-flex;align-items:center;min-height:var(--chip-h);border-radius:var(--chip-radius);padding:.05rem var(--chip-px);font-size:var(--chip-fs);font-weight:var(--chip-fw);background:var(--surface-high);color:var(--on-surface)}
 .chip.primary{background:var(--primary-container);color:var(--on-primary-container)}
 .chip.attn{background:var(--secondary-container);color:var(--on-secondary-container)}

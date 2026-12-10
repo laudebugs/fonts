@@ -7,7 +7,7 @@ Contents: [todo file](#todo-file) | [index README](#index-readme) | [owner decis
 
 ## Todo file
 
-Path: `docs/todos/<state>/<ID>-<slug>.md`, with `<state>` one of `ready`, `ongoing`, `done`. The folder is the state.
+Path: `docs/todos/<state>/<ID>-<slug>.md`, with `<state>` one of `ready`, `ongoing`, `done`. The folder is the state. A `README.md` in a state folder is an index, not a todo: the board skips it without a warning.
 
 ```
 # <ID>: <Title>

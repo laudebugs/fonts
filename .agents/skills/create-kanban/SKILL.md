@@ -90,7 +90,7 @@ The board must look like the product it tracks. Derive the theme from the projec
    Include every colour, font and component token you set, a row for each gap you filled by a derived value, and "default" for
    what you left alone.
 6. **Contrast.** The build checks every pair the page uses in each mode (text 4.5:1; marks, borders and the focus ring 3:1; click
-   targets at least 24px) and corrects a failing one, with a line in the page's warning banner. After the first build, read those
+   targets at least 24px) and corrects a failing one, with a line in the page's warning banner. After the first build, open the folded banner and read those
    lines, tell the owner which colours were corrected and to what, and offer to put the corrected values in the config.
 7. If the project has no design system at all (no tokens, no stylesheet worth reading), keep the neutral default theme and say so.
 
@@ -222,7 +222,7 @@ node scripts/build-todo-board.mjs            # expect "Wrote .../docs/todos/boar
 3. Check what it shows: three todos (1 done, 1 in progress, 1 waiting); an arrow T1 to T2 to D1 on the Relationships tab; the Questions tab shows `Q-001` (with owner decisions); the claimed sample shows "Sample".
 4. **Compare the look with the project.** Open the page and the project's own UI (a running app, a screenshot, or its stylesheet) and compare the page colours, button and chip shapes, card edges, input height and text sizes. With a browser tool, take screenshots in light and dark (emulate `prefers-color-scheme`), and click the Light / Dark / System switch. Without a browser tool, say so and compare the computed values from the config against the project's tokens. Report any difference you cannot remove (for example an icon set the board cannot use: it draws its own inline icons).
 5. **Check that each font loaded,** not only that the CSS names it. After `await document.fonts.ready`, run `[...document.fonts].filter((f) => f.status === "loaded").map((f) => f.family)`. Compare the list with the families in `theme.fonts` (body, heading, mono) and `theme.fonts.files`. A missing family fell back to the system stack, so check its path. Without a browser tool, tell the user this check was not run.
-6. Read the warning banner at the top of the page. Contrast corrections: report them (step 2.6). A banner about the time slider is expected until the history is long enough (below). Any other warning is a setup problem to fix now.
+6. Open the warning banner at the top of the page (it is folded; its title gives the count). Contrast corrections: report them (step 2.6). A banner about the time slider is expected until the history is long enough (below). Any other warning is a setup problem to fix now.
 7. **The time slider needs at least two steps.** A step is a commit on the main branch that changed the todos (or the decisions), and the live state counts as the last step. So commit the setup, then make a second commit that changes a todo (move one, edit a title), and the slider appears. One commit shows it only when the working tree differs from it (an uncommitted edit, or a claim on a branch).
 8. Ask before committing. Stage named files, never `git add -A`: `docs/todos/`, `scripts/`, the ignore file, the run-command file, the AGENTS.md/CLAUDE.md change. Tell the user how to remove the samples: delete the three `*-sample-*.md` files and `Q-001`, then run `node scripts/build-todo-index.mjs`.
 

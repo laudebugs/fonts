@@ -100,3 +100,20 @@ test("two builds at once both succeed", async () => {
   }
   assert.deepEqual(readdirSync(join(root, "docs", "todos")).filter((f) => f.endsWith(".tmp")), [], "a temp file was left behind");
 });
+
+test("a folder's README is not a todo, so the board does not warn about it", () => {
+  const root = makeProject();
+  writeFileSync(join(root, "docs", "todos", "ready", "README.md"), "# Ready\n\nTodos that have not started.\n");
+  assert.equal(board(root).status, 0);
+  const html = readFileSync(join(root, "docs", "todos", "board.html"), "utf8");
+  assert.ok(!html.includes("README.md has no ID"), "the board warns about a README");
+});
+
+test("the warnings start folded, so a long list does not push the board down", () => {
+  const root = makeProject();
+  writeFileSync(join(root, "docs", "todos", "ready", "NOTES.md"), "A note with no table.\n");
+  assert.equal(board(root).status, 0);
+  const html = readFileSync(join(root, "docs", "todos", "board.html"), "utf8");
+  assert.match(html, /<details class="banner"><summary><strong>This board may be incomplete\.<\/strong> \(\d+ warnings?\)<\/summary>/);
+  assert.ok(!html.includes('<details class="banner" open'), "the warnings start open");
+});
