@@ -1,16 +1,19 @@
 #!/usr/bin/env node
 // Validates the todo board under docs/todos/. Zero dependencies.
-//   node scripts/check-todos.mjs           validate (exit 1 on problems)
-//   node scripts/check-todos.mjs --board   print the derived board
+//   node scripts/check-todos.mjs                         validate (exit 1 on problems)
+//   node scripts/check-todos.mjs --board                 print the derived board
+//   node scripts/check-todos.mjs --plan <slug>           print only the todos of docs/plans/<slug>.md, with
+//                                                        their files (exit 2 when there is no such plan)
 // The board is never committed: a committed board changes in every PR that moves a todo,
 // and each merge would make every other open PR conflict.
 import { readdirSync, readFileSync, existsSync } from "node:fs";
 import { join, basename } from "node:path";
 import { fileURLToPath } from "node:url";
+import { STATES, planSlugOfCell, todoFolderLinks } from "./lib/todo-plans.mjs";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const BASE = join(ROOT, "docs/todos");
-const STATES = ["ready", "ongoing", "done"];
+const PLANS = join(ROOT, "docs/plans");
 
 const field = (text, name) => {
   const m = text.match(new RegExp(`^\\|\\s*${name}\\s*\\|\\s*(.+?)\\s*\\|\\s*$`, "mi"));
@@ -41,7 +44,8 @@ for (const state of STATES) {
     const depends = /^(none|—|-)$/i.test(dependsRaw) ? [] : dependsRaw.split(/[,\s]+/).filter(Boolean);
     for (const d of depends) if (!ID.test(d)) problems.push(`${state}/${f}: "Depends on" must be IDs separated by commas or "None", got "${d}"`);
     const title = (text.match(/^#\s+(.+)$/m) ?? [, f])[1];
-    todos.push({ id, state, file: `docs/todos/${state}/${f}`, status, depends: depends.filter((d) => ID.test(d)), title });
+    const planSlug = planSlugOfCell(field(text, "Plan") ?? "");
+    todos.push({ id, state, file: `docs/todos/${state}/${f}`, status, depends: depends.filter((d) => ID.test(d)), title, planSlug });
     if (/^\|\s*Blocks\s*\|/mi.test(text)) problems.push(`${state}/${f}: has a "Blocks" row; "Depends on" is the only record of ordering`);
   }
 }
@@ -64,13 +68,56 @@ const visit = (t, path) => {
 };
 todos.forEach((t) => visit(t, []));
 
-if (process.argv.includes("--board")) {
+const planFiles = existsSync(PLANS) ? readdirSync(PLANS).filter((f) => f.endsWith(".md")) : [];
+for (const f of planFiles) {
+  for (const { line, target } of todoFolderLinks(readFileSync(join(PLANS, f), "utf8"))) {
+    problems.push(`docs/plans/${f}:${line} links into a todo state folder (${target}); name the todo by ID (see docs/todos/README.md)`);
+  }
+}
+// The plans --plan accepts and lists. The folder's index and the template are not plans a todo can belong to.
+const planSlugs = planFiles
+  .map((f) => basename(f, ".md"))
+  .filter((slug) => slug !== "README" && slug !== "TEMPLATE")
+  .sort();
+
+const planFlagIndex = process.argv.indexOf("--plan");
+const isPlanView = planFlagIndex >= 0;
+if (isPlanView || process.argv.includes("--board")) {
+  let shown = todos;
+  if (isPlanView) {
+    const requestedPlan = process.argv[planFlagIndex + 1];
+    // A flag after --plan, as in "--plan --board", means the name was left out.
+    if (requestedPlan === undefined || requestedPlan.startsWith("-")) {
+      console.error(`--plan needs a plan's name; plans: ${planSlugs.join(", ")}`);
+      process.exit(2);
+    }
+    if (!planSlugs.includes(requestedPlan)) {
+      console.error(`no plan docs/plans/${requestedPlan}.md; plans: ${planSlugs.join(", ")}`);
+      process.exit(2);
+    }
+    shown = todos.filter((t) => t.planSlug === requestedPlan);
+    if (shown.length === 0) {
+      console.log(`No todos name docs/plans/${requestedPlan}.md in their Plan row.`);
+      process.exit(0);
+    }
+  }
   for (const state of STATES) {
-    console.log(`\n## ${state} (${todos.filter((t) => t.state === state).length})`);
-    for (const t of todos.filter((x) => x.state === state)) {
-      const blocked = t.state === "ready" && t.depends.some((d) => byId.get(d)?.state !== "done");
-      const blocks = todos.filter((o) => o.depends.includes(t.id)).map((o) => o.id);
-      console.log(`- ${t.id}  ${t.title}${blocked ? "  [blocked by " + t.depends.filter((d) => byId.get(d)?.state !== "done").join(", ") + "]" : ""}${blocks.length ? "  (unblocks " + blocks.join(", ") + ")" : ""}`);
+    console.log(`\n## ${state} (${shown.filter((t) => t.state === state).length})`);
+    for (const t of shown.filter((x) => x.state === state)) {
+      const waitingOn = t.state === "ready" ? t.depends.filter((d) => byId.get(d)?.state !== "done") : [];
+      // Dependants from every plan, so a plan view still shows what waits on it elsewhere.
+      const unblocks = todos.filter((o) => o.depends.includes(t.id)).map((o) => o.id);
+      let line = `- ${t.id}  ${t.title}`;
+      if (isPlanView) {
+        line += `  (${t.state}/${basename(t.file)})`;
+      }
+      if (waitingOn.length) {
+        line += `  [blocked by ${waitingOn.join(", ")}]`;
+      }
+      if (unblocks.length) {
+        line += `  (unblocks ${unblocks.join(", ")})`;
+      }
+      console.log(line);
     }
   }
   process.exit(0);

@@ -30,8 +30,8 @@ test: ## Scaffold script tests; STUB for your stack's tests
 	else node --test scripts/test/*.test.mjs .agents/skills/*/tests/*.test.mjs; fi
 	@echo "test: add your stack's tests here."
 
-todos: ## Print the todo board (derived, never committed)
-	node scripts/check-todos.mjs --board
+todos: ## Print the todo board (derived, never committed); PLAN=<plan> prints only that plan's todos
+	node scripts/check-todos.mjs $(if $(PLAN),--plan "$(PLAN)",--board)
 
 doctor: ## Check that required tools are installed
 	@command -v git >/dev/null || (echo "missing: git" && exit 1)

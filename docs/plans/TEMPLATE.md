@@ -5,7 +5,7 @@
 - **Baseline:** `main` at `<sha>`, inspected YYYY-MM-DD
 - **Asked for by:** <who>
 - **Builds on:** <plans, ADRs, research>
-- **Todos:** <IDs, linked>
+- **Todos:** <IDs in backticks, never linked into a todo folder>; `make todos PLAN=<plan>` prints their state
 
 ## 1. Goal
 

@@ -6,7 +6,7 @@
 |---|---|
 | ID | `<ID>` |
 | Status | `ready` |
-| Plan | [plan](../../plans/<plan>.md), section and decision |
+| Plan | [plan](../../plans/<plan>.md), section and decision (the first plan linked here is the todo's plan) |
 | Depends on | None |
 | ADRs | None |
 | Branch | `<type>/<id>-<slug>` |

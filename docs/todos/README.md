@@ -15,7 +15,8 @@ The work board. **One todo is one pull request.** The folder is the state.
 - **Claim by PR.** Your first commit moves the file `ready/` -> `ongoing/`; open the PR as a draft ([git workflow](../guidelines/git-workflow.md)). The open PR is the lock: check `gh pr list`. Your last work commit moves it to `done/`.
 - `Depends on` is the only record of ordering. There is no `Blocks` row.
 - **The board is derived.** `make todos` prints it. Never commit one: it would change in every PR that moves a todo and make open PRs conflict.
-- `make check-docs` fails on: status not matching folder, unknown dependency, a cycle, a done todo that depends on an unfinished one, a `Blocks` row.
+- **Plans name their todos by ID**, such as `` `B4` ``, never by a link into `ready/`, `ongoing/` or `done/`, for the same reason. A todo's plan is the first plan its `Plan` row links. `make todos PLAN=<plan>` prints one plan's todos with their state and file.
+- `make check-docs` fails on: status not matching folder, unknown dependency, a cycle, a done todo that depends on an unfinished one, a `Blocks` row, a plan that links into a state folder.
 - If work stops, close the PR. The todo is still in `ready/` on `main`.
 - Exempt from needing a todo: bot PRs, CI maintenance, typos, bug fixes recorded in [bugs/](../bugs/README.md), refreshes of generated files.
 - Todos must be low-level enough to execute: exact paths, signatures, edge cases, and the literal verification commands. Vague bullets are not todos.

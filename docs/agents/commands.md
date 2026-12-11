@@ -5,10 +5,10 @@
 | Command | What it runs |
 |---|---|
 | `make check` | `check-docs` + `check-code` |
-| `make check-docs` | `scripts/check-todos.mjs` (board consistency), `scripts/check-doc-indexes.mjs` (every doc is indexed), `scripts/check-fact-log.mjs` (fact-check logs), and a search for merge-conflict markers in tracked text files |
+| `make check-docs` | `scripts/check-todos.mjs` (board consistency, and no plan links into a todo state folder), `scripts/check-doc-indexes.mjs` (every doc is indexed), `scripts/check-fact-log.mjs` (fact-check logs), and a search for merge-conflict markers in tracked text files |
 | `make check-code` | **Stub.** Your stack's typecheck, lint, duplication (`.jscpd.json` is ready: `npx jscpd .`), dead-code checks |
 | `make test` | Scaffold script tests and skill tests (`scripts/test/`, `.agents/skills/*/tests/`). `RUN_TOOLING_TESTS=false` leaves them out; CI sets it when a PR leaves the tooling alone. **Stub** for your own tests |
-| `make todos` | Prints the derived todo board |
+| `make todos` | Prints the derived todo board; `make todos PLAN=bootstrap` prints only that plan's todos, with their files |
 | `make doctor` | Verifies required tools are installed |
 | `make ci` | `check` + `test`: the whole fast lane |
 
