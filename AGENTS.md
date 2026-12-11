@@ -25,6 +25,7 @@ Decisions are recorded as ADRs (architecture decision records) in `docs/decision
 | `docs/guidelines/docs-writing.md` | Any prose a human will read |
 | `docs/guidelines/stop-and-ask.md` | A live call, spending, a secret, a denied command, or a decision that is the owner's |
 | `docs/guides/building-agentically/` | Planning how several agents and one owner will build something that must come out right |
+| `docs/standards/components.md` | Designing or building a shared UI component, or any control on a page |
 | `docs/standards/testing.md` | Writing, changing or removing a test |
 | `docs/standards/` | Coding, writing, and other standards for this project |
 
