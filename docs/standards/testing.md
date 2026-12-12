@@ -46,7 +46,7 @@ A test suite that only grows gets slow, and a slow suite gets skipped. These rul
 
 ### Keep the suite honest
 
-10. **A test of repository tooling runs only when that tooling changes.** Product tests run on every code PR. CI runs the tests of `scripts/` and `.agents/skills/` only when a PR changes those folders or the `Makefile`, and always on `main` (see [CI and release](../agents/ci-and-release.md)). **(Current)** in the scaffold's CI; keep it when you add your own tooling.
+10. **A test of repository tooling runs only when that tooling changes.** Product tests run on every code PR. CI runs the tests of `scripts/` and `.agents/skills/` only when a PR changes the tooling they test, the `Makefile` or `ci.yml`, and always on `main`. The todo tooling is its own suite, so a change to another skill leaves its tests out (see [CI and release](../agents/ci-and-release.md)). **(Current)** in the scaffold's CI; keep it when you add your own tooling.
 11. **Tests leave with their code, and small test files join a sibling.** Deleting or replacing code deletes its tests in the same PR. A test must never be the only caller that keeps an export alive. A new test file with fewer than five tests joins a sibling file unless it needs its own database state. **(Target)**
     *Reason: each test file has a start-up cost, and the dead-code check ([maintainability](../guidelines/maintainability.md)) cannot see code that only tests call.*
 12. **A count that changes without its baseline fails the build; time is reported, never asserted.** **(Target until the count check is wired.)**

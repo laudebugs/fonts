@@ -23,11 +23,16 @@ check-code: ## STUB: typecheck + lint + duplication + dead-code for your stack
 fmt: ## STUB: format the code
 	@echo "fmt: not configured yet."
 
-# CI sets RUN_TOOLING_TESTS=false when a PR leaves scripts/, .agents/skills/ and this Makefile alone
-# (docs/standards/testing.md, "A test of repository tooling runs only when that tooling changes").
+# CI sets RUN_TODO_TESTS=false when a PR leaves the todo tooling alone, and RUN_TOOLING_TESTS=false when it leaves the
+# rest of scripts/ and .agents/skills/ alone (docs/standards/testing.md, "A test of repository tooling runs only when
+# that tooling changes"). The todo paths here and in .github/workflows/ci.yml change together.
+TODO_TESTS := $(wildcard scripts/test/todo-plans.test.mjs .agents/skills/create-kanban/tests/*.test.mjs)
+TOOLING_TESTS := $(filter-out $(TODO_TESTS),$(wildcard scripts/test/*.test.mjs .agents/skills/*/tests/*.test.mjs))
 test: ## Scaffold script tests; STUB for your stack's tests
 	@if [ "$(RUN_TOOLING_TESTS)" = false ]; then echo "test: tooling tests skipped (RUN_TOOLING_TESTS=false)"; \
-	else node --test scripts/test/*.test.mjs .agents/skills/*/tests/*.test.mjs; fi
+	else node --test $(TOOLING_TESTS); fi
+	@if [ "$(RUN_TODO_TESTS)" = false ]; then echo "test: todo tests skipped (RUN_TODO_TESTS=false)"; \
+	else node --test $(TODO_TESTS); fi
 	@echo "test: add your stack's tests here."
 
 todos: ## Print the todo board (derived, never committed); PLAN=<plan> prints only that plan's todos
