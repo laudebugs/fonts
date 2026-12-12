@@ -17,6 +17,7 @@ Add each topic below in the same PR.
 |---|---|
 | [scaffold-origins](scaffold-origins/README.md) | What three prior projects did, and what this scaffold took from each |
 | [font-sources](font-sources/README.md) | Licences and delivery of free font sources, behind the font sources reference |
+| [ci-speed](ci-speed/README.md) | How four projects cut CI time: run less, measure before caching, unique ports on shared runners |
 
 ## Cite, date, and say what was not verified
 

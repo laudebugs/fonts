@@ -19,9 +19,34 @@ Every PR pays for CI time, so each job runs only when its result could change. *
 - **Draft PRs run the quick lane only:** `changes`, `docs` and `gate`. The `code` job runs when the PR is marked ready (`gh pr ready <PR#>`), and on each push after that. Mark a PR ready before you wait on its checks. **(Current)**
 - **CI also runs on every push to `main`.** A merge can break `main` even when both PRs passed alone, and the push run catches it. Push runs are grouped by run, so one never cancels another. **(Current)**
 - **Tooling tests run only when the tooling changes.** The `tooling` output turns on the tests of `scripts/` and `.agents/skills/` when a PR changes those folders or the `Makefile`, and always on `main`. Locally, `make test` runs them all. See rule 10 in the [testing standards](../standards/testing.md). **(Current)**
+- **Measure where the wall-clock time goes before you tune.** Time the queue as well as the jobs: Lamina's macOS jobs waited 10–59 minutes for a runner and compiled for 1.5–4.3. Fix the biggest wait first ([CI speed research](../research/ci-speed/README.md), December 2026). **(Target)**
+- **Skip a job that already passed on the same inputs.** Hash the files the job reads, and save an empty cache entry named after the hash when it passes. A later run that finds the entry skips the job; an evicted entry only costs a rerun. **(Target)**
+- **Move slow, rarely failing jobs off PRs.** Run them nightly or on `main`, and have the owner accept that a break in them shows up a run later. Never cancel `main`'s runs to save time: when Lamina tried it, newer pushes cancelled older runs, and only 11 of 59 pushes ran to a green finish. **(Target)**
 - **Performance budgets run only when what they measure changes.** Give a page-speed or bundle-size check its own output, listing the source, data and lockfile paths it depends on. **(Target)**
-- **Measure every cache.** Keep a dependency cache only if a warm run beats a cold install. A cache that restores slower than it saves costs time on every run. **(Target)**
 - **Print each phase's duration** at the end of the job, so slow phases show without a profiler. Report durations; never assert them. **(Target)**
+
+## Cache only what a measurement says pays
+
+Three of four projects removed or rebuilt a cache that cost more than it saved ([CI speed research](../research/ci-speed/README.md), December 2026).
+
+- **Write the keep-or-remove rule before the trial.** For example, "a third faster on the slowest job, on hits and misses". Measure both, and remove the cache when it misses the bar. **(Target)**
+- **Save caches from `main` only; pull requests restore.** GitHub keeps 10 GB of cache per repository and evicts the oldest first, so per-PR saves push out `main`'s caches. Jobs that build the same thing share one key, and one of them saves it. **(Target)**
+- **Key a cache on the OS, the CPU architecture and one named lockfile.** Native binaries differ per architecture. A `**/` glob over lockfiles walks `node_modules` on a self-hosted runner. **(Target)**
+- **Give each thing one cache.** Two layers for the same packages broke Drumrolls' CI after every real step had passed. **(Target)**
+- **Declare every input of a result cache, environment variables included,** and never cache browser test results. **(Target)**
+- **Keep dependency caches out of release builds and of jobs that run untrusted code,** so a tampered store never reaches `main`. **(Target)**
+- **On a self-hosted runner, keep the package store warm on disk** instead of restoring an archive: Afritech's install fell from up to six minutes to under 30 seconds. **(Target)**
+
+## Self-hosted runners need unique ports, paths and limits
+
+A self-hosted runner runs several jobs on one machine and keeps its disk between them, so anything at a fixed port or path breaks a neighbour ([CI speed research](../research/ci-speed/README.md), December 2026). These rules are **(Target)** for projects with self-hosted runners.
+
+- **Pick ports just before use, and keep tool folders per job** (under `$RUNNER_TOOL_CACHE` or the job's temp folder): package stores, browser installs and debugger ports all collided at Afritech.
+- **Cap test workers per machine.** One overloaded Afritech machine failed 48 % of its jobs against 14 % on another.
+- **Give each test run one temp root, removed at teardown.** Leaked temp folders filled a Drumrolls runner with 120 GB.
+- **Record the machine's state when a job fails:** memory, disk, sleep and wake, and port holders. Five Afritech failures turned out to be a full disk.
+- **Plan the security cost.** PR code runs as the runner's user, with that user's logins.
+- **Run the job that picks a runner on a self-hosted runner too.** Drumrolls' picker ran on GitHub-hosted runners, so when those stopped starting, no job ran.
 
 ## Merge only when every check is done on the latest head
 
