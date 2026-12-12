@@ -47,7 +47,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { basename, dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { escapeRegExp, loadConfig, STATES, todoTools } from "./lib/todos.mjs";
+import { escapeRegExp, isTodoFile, loadConfig, STATES, todoTools } from "./lib/todos.mjs";
 import { buildTheme } from "./lib/theme.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -94,8 +94,6 @@ function sectionsOf(text) { // [[heading, markdown]], without the Definition of 
   }
   return out;
 }
-// A README.md indexes its folder; it is not a todo.
-const isTodoFile = (f) => f.endsWith(".md") && f !== "README.md";
 const todos = new Map();
 for (const folder of STATES) {
   const dir = join(todosDir, folder);

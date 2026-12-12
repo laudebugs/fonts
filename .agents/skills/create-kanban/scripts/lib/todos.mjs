@@ -5,6 +5,8 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 export const STATES = ["ready", "ongoing", "done"];
+/** A README.md in a state folder indexes the folder; it is not a todo. */
+export const isTodoFile = (fileName) => fileName.endsWith(".md") && fileName !== "README.md";
 
 // Escapes a string for use inside a RegExp source.
 export const escapeRegExp = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -156,7 +158,7 @@ export function todoTools(config) {
     for (const state of STATES) {
       const dir = join(todosDir, state);
       if (!existsSync(dir)) continue;
-      for (const fileName of readdirSync(dir).filter((f) => f.endsWith(".md")).sort()) {
+      for (const fileName of readdirSync(dir).filter(isTodoFile).sort()) {
         const todo = parseTodo(readFileSync(join(dir, fileName), "utf8"), state, fileName);
         const where = `${state}/${fileName}`;
         if (!todo.id) problems.push(`${where}: no ID in the table`);

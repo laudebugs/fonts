@@ -17,7 +17,7 @@ import { pipeline } from "node:stream";
 import { createServer } from "node:http";
 import { dirname, extname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { escapeRegExp, loadConfig, STATES } from "./lib/todos.mjs";
+import { escapeRegExp, isTodoFile, loadConfig, STATES } from "./lib/todos.mjs";
 
 const SETTLE_DELAY_MS = 400; // wait this long after a change so a burst of writes gives one rebuild
 
@@ -76,7 +76,7 @@ function signature() {
   for (const folder of STATES) {
     const dir = join(todosDir, folder);
     if (!existsSync(dir)) continue;
-    for (const f of readdirSync(dir).filter((x) => x.endsWith(".md")).sort()) parts.push(`${folder}/${f}:${stamp(join(dir, f))}`);
+    for (const f of readdirSync(dir).filter(isTodoFile).sort()) parts.push(`${folder}/${f}:${stamp(join(dir, f))}`);
   }
   for (const f of ["owner-decisions.json", "board-notes.json", "board.config.json"]) parts.push(`${f}:${stamp(join(todosDir, f))}`);
   const refs = git(["for-each-ref", "--format=%(objectname) %(refname)", "refs/heads/", "refs/remotes/"])

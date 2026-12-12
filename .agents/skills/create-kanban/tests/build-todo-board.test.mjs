@@ -109,6 +109,16 @@ test("a folder's README is not a todo, so the board does not warn about it", () 
   assert.ok(!html.includes("README.md has no ID"), "the board warns about a README");
 });
 
+test("a folder's README is not a todo, so the index check passes with a README in a state folder", () => {
+  const root = makeProject();
+  writeFileSync(join(root, "docs", "todos", "ready", "README.md"), "# Ready\n\nTodos that have not started.\n");
+  const index = (...args) => spawnSync("node", [join(root, "scripts", "build-todo-index.mjs"), ...args], { cwd: root, encoding: "utf8" });
+  const build = index();
+  assert.equal(build.status, 0, build.stdout + build.stderr);
+  const check = index("--check");
+  assert.equal(check.status, 0, check.stdout + check.stderr);
+});
+
 test("the warnings start folded, so a long list does not push the board down", () => {
   const root = makeProject();
   writeFileSync(join(root, "docs", "todos", "ready", "NOTES.md"), "A note with no table.\n");

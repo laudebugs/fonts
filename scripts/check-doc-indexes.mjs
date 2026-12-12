@@ -1,14 +1,15 @@
 #!/usr/bin/env node
 // Every docs/ folder has a README.md, and every markdown file in it is linked from that README.
 // Exempt: TEMPLATE*.md, README.md itself, todo state folders (the board is derived, not indexed),
-// and research notes / reference source mirrors (raw material, indexed by their topic README).
+// research notes / reference source mirrors (raw material, indexed by their topic README), and bug folders
+// (each holds detail.md and resolution.md, indexed by the table in docs/bugs/README.md).
 import { readdirSync, readFileSync, existsSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const DOCS = join(ROOT, "docs");
-const SKIP = [/^docs\/todos\/(ready|ongoing|done)$/, /^docs\/research\/[^/]+\/(notes|sources)$/, /^docs\/reference\/[^/]+\/source$/];
+const SKIP = [/^docs\/todos\/(ready|ongoing|done)$/, /^docs\/research\/[^/]+\/(notes|sources)$/, /^docs\/reference\/[^/]+\/source$/, /^docs\/bugs\/[^/]+$/];
 const problems = [];
 // A link target must match whole: "](name)", "](name#anchor)", or "](name/...)" (not a substring of another name).
 const linked = (readme, target) => readme.includes(`](${target}`) && new RegExp(`\\]\\(${target.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(\\)|#|/)`).test(readme);

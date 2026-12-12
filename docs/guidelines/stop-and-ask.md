@@ -34,7 +34,12 @@ The owner keeps API keys in the macOS Keychain, never as `export` lines in a she
        pairs+=("$1=$(security find-generic-password -a "$USER" -s "$1" -w)") || return 1
        shift
      done
-     [[ $1 == -- ]] && shift
+     # Require "-- command": without "--" or a command, env would print every variable, keys included.
+     if [[ $1 != -- || $# -lt 2 ]]; then
+       echo "usage: withkey KEY [KEY ...] -- command [args]" >&2
+       return 2
+     fi
+     shift
      env "${pairs[@]}" "$@"
    }
    ```
