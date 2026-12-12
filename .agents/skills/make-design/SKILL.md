@@ -60,6 +60,13 @@ Read the reference that matches what you are about to do:
 | `references/character.md` | not looking generic or AI-made |
 | `references/build.md` | accessibility and front-end implementation |
 
+For a set of shared components, `docs/standards/components.md` (rule 1) says what the Components board must show. Two example boards sit in `examples/`, each one HTML file that opens straight from disk:
+
+- `examples/component-board.html` is the one to copy: the full board that rule describes.
+- `examples/component-kit.html` is the same project's earlier one-page kit, in light at desktop width. A few parts appear only here, such as the header, dialog and switch. Where the two boards differ, the full board holds the later decisions.
+
+Both come from one project, with its name, logo, companies, people and news replaced by invented ones. The full board's file paths show that project's Astro layout.
+
 Work in this order, because each layer depends on the one before: real content, structure and flow, states, hierarchy and type, colour, character, motion.
 
 - Use real or realistic content, including the ugly cases: long names, missing values, 0 items, 1,000 items. Never use lorem ipsum. [8611] [15260] Never invent testimonials, logos or statistics.
