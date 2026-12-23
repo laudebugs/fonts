@@ -1,13 +1,13 @@
 # Maintainability
 
-Each rule names its check. A rule with no script is a reviewer's call.
+Each rule names its check. A rule with no script is a reviewer's call. Active modularity bounds (`modularity.appetite`, `maxFunctionLines`, `maxModuleLines`) and dependency release age (`dependencies.minReleaseAgeDays`, checked against `.github/dependabot.yml`) live in `project-policy.json`.
 
 | Rule | Check (wire to your stack in `make check-code`) |
 |---|---|
 | One home per concept: search before writing a helper | Duplication detector (e.g. `jscpd`, min 10 lines / 50 tokens) |
 | Function and module size budgets (suggested: functions <= 100 lines, modules <= 800) | Linter size and complexity rules |
 | No unused files, exports, or dependencies | Dead-code tool (e.g. `knip`) |
-| No import cycles; packages reach each other by name, never by relative path | Dependency graph checker (e.g. `dependency-cruiser`) |
+| No import cycles; packages reach each other by name, never by relative path | `node scripts/impact-and-boundaries.mjs --check-boundaries` (`make check-boundaries`, wired into `make check-code`) |
 | One public path per item | Reviewer |
 | No test code in shipped code | Reviewer / build config |
 | No todo IDs in source (they belong in commits and plans) | Script: grep source for ID patterns |

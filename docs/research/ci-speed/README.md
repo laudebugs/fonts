@@ -22,7 +22,7 @@ All four projects saved time by not starting work whose result could not change.
 - **A slower lane.** Lamina moved macOS x64 builds to the nightly run, because that job queued 27–120 minutes for 13 minutes of work. Build an Agent runs its full verify nightly and real-API runs only when the owner starts them.
 - **One run per commit.** Drumrolls stopped running CI on `main` pushes that its deploy workflow already checked, and Build an Agent stopped running CI on scratch branches.
 
-A path filter pays only when the job is slow and its inputs are easy to list. Build an Agent chose no filter for its book and docs builds for that reason. Their steps after install took under 10 seconds, and a filter that missed one file would let a broken PR through.
+A path filter pays only when the job is slow and its inputs are straightforward to list. Build an Agent chose no filter for its book and docs builds for that reason. Their steps after install took under 10 seconds, and a filter that missed one file would let a broken PR through.
 
 ## Caches paid only after a measurement said so
 

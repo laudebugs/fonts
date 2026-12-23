@@ -36,4 +36,4 @@ These lessons come from one project: an assistant that reads a messy spreadsheet
 
 ## Roll back
 
-To drop a guide, delete its file and its row in this table, then remove the links to it in `AGENTS.md` and in `docs/research/scaffold-origins/README.md`.
+To drop a guide, delete its file and its row in this table, then remove any link to it in `AGENTS.md` and in `docs/research/scaffold-origins/README.md`.

@@ -26,7 +26,7 @@ These rules come from building one web app's component library in December 2026.
    - disabled and error;
    - empty and loading.
 
-   Show each in light and dark, at desktop width and at 360 px. Label each section with the file it maps to and its status: built, built but needs restyling, or not built. Where the board and older docs disagree, the board wins, and the todo that builds the component corrects the doc. **(Target)**
+   Show each in light and dark, at desktop width and at 360 px. Label each section with its target file and status: built, needs restyling, or not built. Where the board and older docs disagree, the board wins. The todo that builds the component corrects the doc. **(Target)**
    *Reason: a component nobody drew gets invented at build time, by whoever needs it first, in whatever style they reach for.*
 2. **Offer the owner two to four real options for each open choice, and mark one recommended.** Each option must differ in idea, not in shade. Run a design review on the options before the owner sees them, and fix what it finds. **(Target)**
    *Reason: the owner can only react to what is drawn. One option is a decision made for them; ten is noise.*
@@ -40,10 +40,12 @@ These rules come from building one web app's component library in December 2026.
 Each pattern below reads as a template default. When you reject one, name its replacement.
 
 5. **No side-stripe callout.** Never draw a notice as a tinted box with a thick coloured border on its left, and never use a `border-left` 2 px or wider to mark a box. Draw a notice with no box: a heading line that starts with a state mark, then the state in words, then a hairline rule, then the text. The state mark is a 14 to 16 px glyph from the icon set, in the state's colour token, marked `aria-hidden`. Colour may support the words, but never carries the meaning alone. **(Target)**
+
    *Reason: it is the most common generated callout. Owner, 2026-12-10: "We don't want that anywhere in the app."*
 6. **No native dropdown as the visible control.** Draw your own list, built as a WAI-ARIA listbox or combobox: arrow keys, Home and End, type to jump, Escape to close, focus returned to the trigger. On a phone, open it as a bottom sheet. Render a native `<select>` in the page and show it until the script replaces it, so the form works with scripts off. **(Target)**
    *Reason: the browser's popup differs on every platform and cannot take the app's type, spacing or states.*
 7. **No generic focus ring.** Pick one focus look for every control, such as a 2 px ink frame, and use nothing else: no blue glow, no browser default, no second ring in the admin. Keep the gap between the frame and its content even on every side, and measure it. Frame a row in a menu or list edge to edge across the list, with padding inside. Remove the browser default only where your own focus look replaces it. **(Target)**
+
    *Reason: the default ring says nobody designed this, and an uneven gap reads as a bug. Owner, 2026-12-10: "spacing here in focussed state is not even".*
 8. **One mark, one meaning.** If a dot means "the current page", never also use it for focus, selection or decoration. When you remove a mark, also remove the gutter it needed, so every control starts on the text edge of its column again. **(Target)**
    *Reason: in December 2026, a dot reused for focus spread to every control. Owner, 2026-12-10: "let's remove this dot - why did we add it?" Its removal left 10 to 24 px gutters behind until a second pass measured every left edge.*
@@ -55,14 +57,15 @@ Each pattern below reads as a template default. When you reject one, name its re
     *Reason: a text chevron sits where the font puts it. Owner, 2026-12-10: "let's align these arrows with the text"; the menu's chevron had sat 2.1 px low.*
 12. **No Apply, Show or Go button on filters.** A choice applies when the reader makes it. Typed text applies once typing pauses for 300 ms. Announce the new result count in a polite live region. The button stays only as the fallback when scripts are off. Settings, such as the theme, also apply on change. **(Target)**
     *Reason: owner, 2026-12-08: "the filters should run as the user is filtering, so we don't need to have this Show Events Button".*
-13. **No decorative depth.** No `linear-gradient` or `radial-gradient` fills, and no `backdrop-filter`. Use `box-shadow` only on layers that float over the page: menus, sheets and dialogs. No emoji as icons, and no rounded card inside a rounded card. Show structure with type, rules and space. **(Target)**
-    *Reason: these are the marks of a generated interface, and each one hides a missing decision about hierarchy.*
+13. **No decorative depth or ad-hoc blur.** No `linear-gradient` or `radial-gradient` fills, and no inline or component-level `backdrop-filter`. Use `box-shadow` only on layers that float over the page: menus, sheets and dialogs. Apply Liquid Glass translucency only through `.agents/skills/review-gates/templates/liquid-glass.css` or a declared theme sheet that maps its exact tokens (rule 22). No emoji as icons, and no rounded card inside a rounded card. Show structure with type, rules and space. **(Target)**
+
+    *Reason: untokenized gradients and blur read as generated templates and break legibility; routing Liquid Glass through one contrast-tested token sheet keeps hierarchy sharp (owner's decision, 2026-12-23).*
 
 ### Build it in an order that holds
 
 14. **Build the foundations first.** Focus, links and the catalogue page come first, then field and button, then everything else in parallel. A todo that would rebuild what another todo already builds, such as a dropdown, points at that todo instead. **(Target)**
     *Reason: every component draws its focus and links from the foundations, and two people building one dropdown waste a day and produce two looks.*
-15. **Write a plan with one todo per component before any code.** Each todo names its board section, its files, what exists today, its acceptance (every state in both themes and at both widths, keyboard and focus, an accessibility scan) and its test budget. List the dependencies and sizes, and leave the assignee column for the lead. **(Target)**
+15. **Write a plan with one todo per component before any code.** Each todo names its board section, files, current state, and test budget. It also sets acceptance covering every state across themes and widths, keyboard focus, and accessibility. List the dependencies and sizes, and leave the assignee column for the lead. **(Target)**
     *Reason: one todo per component keeps each PR under 400 changed lines and lets four people build at once.*
 16. **Restyle in place where callers need no change.** A component whose look changes but whose markup does not keeps its file and API. Add a new file only where the board names one. **(Target)**
     *Reason: restyling a shared error line in place changed 49 call sites without editing any of them.*
@@ -74,6 +77,7 @@ Each pattern below reads as a template default. When you reject one, name its re
     - a focus ring;
     - a `border-left` 2 px or wider;
     - a pill radius (rule 9);
+    - an ad-hoc `backdrop-filter` outside the declared Liquid Glass token sheet (rule 13);
     - an inline `<svg>` icon outside the `Icon` component and the brand-mark folder;
     - the colours of a retired component.
 
@@ -84,6 +88,23 @@ Each pattern below reads as a template default. When you reject one, name its re
 
 20. **Draw a page-wide setting, such as the theme, on the server first.** Read it from a cookie, so the first paint is already right and nothing flashes. A script applies a change at once and saves it in the background. A page served from a shared cache cannot carry one reader's setting: by default, vary the cache on that cookie. If that costs too much, ask the owner before choosing another way. **(Target)**
     *Reason: a theme applied by script after load flashes the wrong colours on every page view.*
+
+### Ship Day-0 table-stakes UI defaults
+
+21. **Include table-stakes preferences in every new UI shell from Day 0.** Do not ask the owner to request basic ergonomics on every project. **(Current)** Every reusable web view and app shell ships with:
+    - **Dark, Light, and Auto theme toggle (`M`):** respects `prefers-color-scheme` by default and switches immediately without reload.
+    - **Concise and Verbose Trace toggle (`V`):** defaults to scannable summaries while letting the reader expand full pipeline steps, receipts, or logs in place.
+    - **Keyboard triage and instant filters:** arrow keys or single-key shortcuts navigate cards and tables, and filter changes apply immediately with a polite live-region count (rule 12).
+    - **Local persistence and 360 px reflow:** theme and density choices persist across reloads, and every view works at 360 px width without horizontal scroll.
+    - **PWA setup checklist:** installable web apps follow `.agents/skills/review-gates/templates/pwa-checklist.md` (manifest, icons, offline shell, and theme-color sync) before launch.
+
+    *Reason: repeating theme, density, and keyboard requests on every prototype wastes review time on solved defaults (owner's decision, 2026-12-23).*
+
+### Use Liquid Glass strictly through contrast-tested tokens
+
+22. **Adopt Liquid Glass only via the named token pack and reduced-transparency fallback.** Import `.agents/skills/review-gates/templates/liquid-glass.css` (or map its exact CSS variables in your theme sheet): `--glass-surface`, `--glass-blur`, `--glass-border-specular`, and `--glass-shadow-float`. Every surface must hold at least 4.5:1 text contrast and 3:1 border contrast in both Dark and Light modes. Provide `@media (prefers-reduced-transparency: reduce)` and `@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)))` fallbacks that switch to opaque surfaces with `--glass-blur: none`. **(Current)**
+
+    *Reason: tokenized glass lets teams adopt translucent surfaces cleanly without sacrificing WCAG AA legibility or leaking inline blur rules across components (owner's decision, 2026-12-23).*
 
 Known exceptions to remove when touched: <!-- FILL IN: today's side stripes, native selects, second focus rings and stray inline icons, from the check's baseline -->
 

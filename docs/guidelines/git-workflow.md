@@ -16,8 +16,27 @@ scripts/setup-bare-clone.sh git@github.com:you/project.git ~/git
 ## Start
 
 ```sh
-scripts/worktree-new.sh feat/b2a-login-form   # pulls main, creates ../feat-b2a-login-form
+scripts/worktree-new.sh feat/b2a-login-form --session my-session   # pulls main, creates ../feat-b2a-login-form, logs owner
+node scripts/todo-claim.mjs claim B2a --session my-session         # checks global claims in <1s and moves ready/ -> ongoing/
 ```
+
+## Ask and log before writing to another worktree
+
+Unlogged cross-session edits overwrite parallel work silently. Every session reads sibling worktrees freely, while writes follow one logged rule:
+
+- Each worktree logs its owning session in `.git/worktree-locks.jsonl` (inside the shared git common directory).
+- Before writing to another session's worktree, run `node scripts/worktree-write-request.mjs --worktree <path> --requester <id> --reason "<why>"`. The script enforces `worktrees.writeLockPolicy` (`owner-decides`, `owning-session-decides`, or `deny-cross-write`) from `project-policy.json` and appends every request and decision to the log.
+- Unregistered worktrees (including read-only `main/`) deny write requests by default.
+
+## Cancel superseded PR CI on review findings
+
+When an independent reviewer finds fixes while PR checks are still running, stop the stale run immediately to save compute:
+
+```sh
+make ci-cancel PR=<PR#>
+```
+
+`scripts/ci-cancel.mjs` checks `ci.cancelOnReviewFindings` in `project-policy.json` and cancels active runs for that PR's head commit.
 
 ## Branches
 

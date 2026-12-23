@@ -14,9 +14,10 @@ scripts/setup-bare-clone.sh git@github.com:you/new-project.git ~/git
 2. `README.md`: replace the scaffold description with the project's.
 3. `LICENSE`: change if MIT is wrong. Add `LICENSE-DOCS` if the docs are a product.
 4. `docs/agents/layout.md`: one line per top-level path.
-5. `Makefile`: replace the stubbed `check-code`, `test`, `fmt` with your stack's commands.
-6. `.github/workflows/ci.yml`: set the stack's setup steps; keep the `gate` job.
-7. Delete what you do not need: this guide, `docs/plans/bootstrap.md`, `docs/research/scaffold-origins/` (and their index rows). Keep `docs/decisions/0001-*`.
+5. `project-policy.json` and `decisions-ledger.jsonl`: run `make gates-review` to tune spend, deploy, worktree, modularity, dependency, test, and CI tolerances for the project, then replace the starter ledger entry.
+6. `Makefile`: replace the stubbed `check-code`, `test`, `fmt` with your stack's commands.
+7. `.github/workflows/ci.yml`: set the stack's setup steps; keep the `changes`, `docs`, `code`, and `gate` jobs.
+8. Delete what you do not need: this guide, `docs/plans/bootstrap.md`, `docs/research/scaffold-origins/` (and their index rows). Keep `docs/decisions/0001-*`.
 
 ## 3. Repo settings (GitHub)
 

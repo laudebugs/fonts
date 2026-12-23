@@ -5,8 +5,10 @@
 | Path | What it holds |
 |---|---|
 | `docs/` | Everything written down; see [docs/README.md](../README.md) |
-| `scripts/` | Repo tooling: todo board check, doc-index check, worktree helpers |
-| `.github/` | Workflows, dependabot, PR and issue templates |
+| `scripts/` | Repo tooling: todo board, policy/ledger, prose, boundary, worktree-lock, and secret helpers |
+| `project-policy.json` | Active Day-0 tolerances and gate limits (validated against `project-policy.schema.json`) |
+| `decisions-ledger.jsonl` | Append-only triggerable decision commitments checked by `make check-docs` and `make todos` |
+| `.github/` | Workflows, reusable actions, dependabot, PR and issue templates |
 | `.agents/skills/` | Skills; `.claude/skills` symlinks here |
 
 ## One home per concept

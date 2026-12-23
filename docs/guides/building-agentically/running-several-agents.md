@@ -10,7 +10,7 @@ The manager also keeps a read-only folder that follows `main` by fast-forward on
 
 ## A handoff carries the tip, the base, and the squash text
 
-Ask for all three in one message, with `main` merged into the branch just before sending. A tip behind `main` makes the manager redo the conflicts. Also ask for:
+Ask for all three in one message, with `main` merged into the branch right before sending. A tip behind `main` makes the manager redo the conflicts. Also ask for:
 
 - what was checked and what was not run;
 - the changed files that a stamp or hash covers;

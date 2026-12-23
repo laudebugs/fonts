@@ -11,3 +11,7 @@ Applies to any prose a human reads. Draft with the `/writing` skill; review with
 - **SHOULD** show the wrong way beside the right way, and name the forbidden alternative.
 - **SHOULD** link to detail instead of repeating it. Duplicated text drifts.
 - Mark opinions and recommendations. Label evidence with "as of <month year>".
+
+## Automated prose checks run in `make check-docs`
+
+`node scripts/check-prose.mjs` runs inside `make check-docs` on reader-facing docs (`README.md`, `examples/*/README.md`, `docs/agents/`, guides, guidelines, standards, and research reports). The script skips YAML frontmatter, fenced code blocks, tables, and quoted examples. It fails on sentences over 40 words, paragraphs over 100 words, headings over 160 characters, banned filler softeners, or internal todo and ADR IDs.

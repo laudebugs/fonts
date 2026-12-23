@@ -78,7 +78,7 @@ Not generalized from that project: the evaluation scripts, the stamp tooling tha
 
 ## Deliberately not generalized
 
-Domain content (PDF, Instagram, agent SDKs); `.nvmrc`, `.npmrc`, and lint configs (they depend on the stack; `.jscpd.json` ships because duplication checks are stack-neutral); Rust, Cloudflare, and pnpm-monorepo tooling choices; release trains and package publishing; the book/site tooling; model-by-work routing and Opus/Sonnet names (dates quickly); owner-specific paths.
+Domain content (PDF, Instagram, agent SDKs) stays out, along with stack-specific `.nvmrc`, `.npmrc`, and lint configs (`.jscpd.json` ships because duplication checks are stack-neutral). Also omitted: Rust, Cloudflare, and pnpm-monorepo choices; release trains and package publishing; book/site tooling; model names (which date quickly); and owner-specific paths.
 
 ## What was not verified
 

@@ -4,12 +4,13 @@ No session waits for the owner to decide project work. The written rules decide,
 
 ## The rules decide project work
 
-- **MUST** decide by the written rules: `AGENTS.md`, the guidelines, the standards, the ADRs and the plans. When they leave a question open, decide it yourself and record the question, the options, your choice and the reason, in the plan or in a new ADR. Then go on. A later PR may change the decision. Reason: a question that waits for a person stops the work, and a recorded decision can be corrected.
+- **MUST** check `project-policy.json` before starting work. That file sets the project's spend limits, deploy mode, worktree write-lock policy, and risk tolerances (validated by `scripts/check-policy.mjs` in `make check-docs`). Record deferred actions with triggers in `decisions-ledger.jsonl` so `make todos` surfaces them automatically. Reason: leaving limits or deferred actions in chat invites silent model defaults and forgotten handoffs.
+- **MUST** decide by the written rules: `AGENTS.md`, `project-policy.json`, the guidelines, the standards, the ADRs and the plans. When they leave a question open, decide it yourself and record the question, the options, your choice and the reason, in the plan or in a new ADR. Then go on. A later PR may change the decision. Reason: a question that waits for a person stops the work, and a recorded decision can be corrected.
 - **MUST** pick a design by the review. `make-design` offers two or three options. Run `make-design-review` on each, build the one with the fewest high-severity findings, and record that comparison in the todo. Reason: the review applies the same tests every time.
 - **MAY** raise a size limit or a test-budget ceiling in the PR that needs it. The PR records the measured value, the cause, and why a smaller change cannot do. One PR raises a limit by at most 2%, or a test-budget count by 1. A bigger change needs a plan. Reason: limits exist to catch drift, and a recorded raise is still a catch.
 - **MUST** merge by the conditions, not by anyone's say-so. When every review finding is fixed or explained, add the `reviews-done` label, then merge your own PR once every check passes on the latest head and it does not conflict with `main`. When the project adds a pipeline merge step, the pipeline does the merge instead. Reason: the conditions decide, not a person.
 - **MUST** change remote resources only through CI. A session runs nothing against a remote database or cloud resource; migrations, deploys and settings reach shared environments through the pipeline. Reason: a pipeline run is reviewed, logged and repeatable.
-- **MAY** make a live read-only call to a public service when the todo names the service, the number of requests and the rate. Reason: a counted, polite read costs the service little and is easy to check.
+- **MAY** make a live read-only call to a public service when the todo names the service, the number of requests and the rate. Reason: a counted, polite read costs the service little and is straightforward to check.
 
 ## Stop only at the agent's safety limits
 
@@ -61,6 +62,18 @@ The owner keeps API keys in the macOS Keychain, never as `export` lines in a she
 4. Claude sessions start from a terminal opened after the keys left the profile; a session started earlier still holds the old environment.
 
 When a task needs a key, the agent stops and asks the owner to run the command with `withkey`, and says how many calls it makes and what they cost.
+
+### Cross-OS injection works from zsh, bash, fish, and PowerShell
+
+For Linux, Windows, or cross-shell workflows, run `scripts/withkey.mjs` instead of the macOS-only shell function:
+
+```sh
+node scripts/withkey.mjs [--backend auto|keychain|secret-tool|pass|op|wincred] KEY [KEY ...] -- <cmd> [args...]
+```
+
+- **Auto-detected backends:** macOS uses `keychain` (`security`), Linux prefers `secret-tool` then `pass` then 1Password `op`, and Windows uses `wincred` (Windows Credential Manager via `CredReadW`) then `op`.
+- **Same safety invariants:** The script requires `-- <cmd>`, validates key, user, and vault names, never logs secrets, and spawns the child with `shell: false` so spaces or quotes stay intact.
+- **Agent deny rules:** Add `"Bash(node scripts/withkey.mjs*)"` plus your OS secret CLI (`secret-tool`, `pass`, `op`) to agent `deny` settings alongside macOS `security`.
 
 ## Record a decision in this format
 

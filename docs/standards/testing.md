@@ -1,6 +1,6 @@
 # Testing standards
 
-Scope: what a test proves, at which level, and the budgets that keep `make test` fast. It covers every suite `make test` runs. It does not cover what to test in a feature: the feature's todo says that. `AGENTS.md` takes precedence.
+Scope: what a test proves, at which level, and the budgets that keep `make test` fast. Active project budgets (`testing.maxSuiteMinutes`, `testing.e2eScope`, `testing.requireA11y`, `testing.maxNewBrowserTestsPerPr`) live in `project-policy.json`. It covers every suite `make test` runs. It does not cover what to test in a feature: the feature's todo says that. `AGENTS.md` takes precedence.
 
 A test suite that only grows gets slow, and a slow suite gets skipped. These rules keep each test cheap and keep every new test visible in review. They come from a December 2026 audit of one web app's suite, which used Vitest and Playwright. There, one browser test cost as much time as a thousand unit tests. Four changes to slow setup cut its run from about 13 minutes to about 5 without removing a test, and the rules below then kept repeats out.
 
@@ -52,7 +52,7 @@ A test suite that only grows gets slow, and a slow suite gets skipped. These rul
 12. **A count that changes without its baseline fails the build; time is reported, never asserted.** **(Target until the count check is wired.)**
     - **Count check.** Keep a baseline file of test counts per level, plus the number of test files that start processes. A check in `make check-code` fails when a branch changes a count by a different amount than it changes the baseline. So a PR that adds a browser test edits the baseline in the same diff, where a reviewer sees it. This follows "Baselines that only shrink" in [maintainability](../guidelines/maintainability.md), with a raise allowed when the diff shows it.
     - **Per PR.** Add at most 3 new browser tests, and at most 10 s to `make test`, unless the PR description says why.
-    - **Whole suite.** Keep `make test` under 6 minutes and the browser phase under 2.5 minutes, with no single test over 5 s. Turn on the runners' slow-test reports (Playwright's `reportSlowTests`, Vitest's `slowTestThreshold`, pytest's `--durations`). CI prints each phase's duration. Durations are reported, never asserted, because shared runners vary.
+    - **Whole suite.** Keep `make test` within `project-policy.json` `testing.maxSuiteMinutes` (4 minutes here) and the browser phase under 2.5 minutes, with no single test over 5 s. Turn on the runners' slow-test reports (Playwright's `reportSlowTests`, Vitest's `slowTestThreshold`, pytest's `--durations`). CI prints each phase's duration. Durations are reported, never asserted, because shared runners vary.
 
 **Why the count check compares a branch with its own base.** Two PRs that each change a count can merge one after the other, and leave `main`'s baseline behind. So on a branch, the check asks only whether the branch changed each count and the baseline by the same amount, measured from where it left `main`. On `main` it only warns, and a small PR brings the baseline up to date.
 
@@ -61,7 +61,7 @@ A test suite that only grows gets slow, and a slow suite gets skipped. These rul
 | Budget | Measured by | Last measured |
 |---|---|---|
 | Test counts per level | <!-- FILL IN: the count check --> | <!-- FILL IN: date and commit --> |
-| `make test` under 6 minutes on a quiet runner | CI's `make test` step | <!-- FILL IN --> |
+| `make test` within `testing.maxSuiteMinutes` (4 minutes here) on a quiet runner | CI's `make test` step | <!-- FILL IN --> |
 | Browser phase under 2.5 minutes | CI's phase timings | <!-- FILL IN --> |
 | No single test over 5 s | the runners' slow-test reports | <!-- FILL IN --> |
 | At most 3 new browser tests and 10 s added per PR, unless the PR says why | review | |

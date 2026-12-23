@@ -36,6 +36,8 @@ Update the `docs/agents/` file a change affects **in the same PR**.
 ```
 AGENTS.md  CLAUDE.md -> AGENTS.md   agent rules (this file)
 Makefile                            single task entry point; CI runs the same targets
+project-policy.json                 Day-0 tolerances and gate limits (schema: project-policy.schema.json)
+decisions-ledger.jsonl              append-only triggerable decision commitments
 .agents/skills/                     skills (source of truth); .claude/skills symlinks here
 docs/                               everything written down; every folder has a README index
   agents/ decisions/ plans/ todos/{ready,ongoing,done}/ bugs/
@@ -54,7 +56,7 @@ Add your source folders here, one line each.
 4. **Pull requests only.** Branch `<type>/<short-description>`; Conventional Commits (`type(scope): summary`); PR title is the squash commit. When every review finding is fixed or explained, add the `reviews-done` label, then squash-merge once every check on the latest head is done, the `code` job succeeded for a code change, and the PR does not conflict with `main` (see `docs/agents/ci-and-release.md`). When the project adds a pipeline merge step, the pipeline does the merge.
 5. **Review every PR before merging.** Run `/code-review high <PR#>` without `--comment`. Fix findings in new commits whose messages list each finding and its fix. If more than 6 findings were confirmed, run a second, lower-effort review. A PR that changes code also gets the readability review of the `write-readable-code` skill; fix or explain its findings. Prose changes also get `/writing-review`.
 6. **Never patch code only to make a test pass.** Find out why it fails. Fix the product, or fix or remove a nonsensical test and say why in the commit message.
-7. **Prove it works the way a user meets it.** UI changes are checked in a real browser; API-level tests do not prove a UI works. Design interfaces with the `make-design` skill and check them with `make-design-review`; build the option with the fewest high-severity findings, and record that comparison in the todo. Record what you actually tested, and mark checks you could not run as pending.
+7. **Prove it works the way a user meets it.** UI changes are checked in a real browser; API-level tests do not prove a UI works. For new screens or major layout shifts, compare 2–3 options with `make-design` and `make-design-review`, build the option with the fewest high-severity findings, and record the comparison in the todo. Routine tweaks follow `docs/standards/components.md` and still get `make-design-review` plus real-browser checks. Record what you actually tested, and mark checks you could not run as pending.
 8. **Document as you go.** Research, plans, decisions, bugs, and guides each have a folder. Add your file to that folder's README index in the same PR. Cite sources; label opinions.
 9. **Comments say why, never which todo or review caused the code.** No todo IDs in source files; they belong in commits and plans.
 10. **Never commit secrets, and never touch the owner's keys.** Commit `.env.example`, never `.env`. Keys live in the Keychain, not the shell: do not read or edit shell profiles, and never let a build copy the environment into a file. Do not add a dependency without checking its licence. Detail: `docs/guidelines/stop-and-ask.md`.
@@ -71,10 +73,11 @@ Add your source folders here, one line each.
 `make help` lists everything. The ones you will use:
 
 ```
-make check     # docs checks + your stack's gates: exactly what CI runs
-make todos     # print the todo board (derived; never committed)
-make doctor    # are the required tools installed?
-make ci        # the whole fast lane locally
+make check         # docs checks + your stack's gates: exactly what CI runs
+make todos         # print the todo board and triggered decision ledger
+make gates-review  # generate the offline Gate Studio HTML for Day-0 policy tuning
+make doctor        # are the required tools installed?
+make ci            # the whole fast lane locally
 ```
 
 Detail: `docs/agents/commands.md`.

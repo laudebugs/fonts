@@ -18,7 +18,7 @@ Everything the project knows, written down. Agents and humans read the same file
 ## Every folder needs a README index
 
 - File names are `kebab-case.md`. An ordered series uses a numeric prefix.
-- **Every folder has a `README.md` index.** Add your file to it when you create one. `make check-docs` fails otherwise.
+- **Every folder has a `README.md` index.** Folders use either manual links in `README.md` or derived frontmatter indexes (`<!-- derived-index -->` in `README.md`, with YAML `summary:` frontmatter in each file so parallel branches avoid shared-table merge conflicts). `make check-docs` fails when a file lacks its link or summary. Run `node scripts/check-doc-indexes.mjs --generate <dir>` to print a folder's derived index table.
 - Cite primary sources. Mark opinions and recommendations as such. Write "as of <month year>" for versions, counts, and status.
 - Link to a todo or plan by file path, and name it by ID in text: files move between folders, so a bare section number goes stale.
 - Plans and todos link to each other. A plan never holds todo specs; a todo never holds design.

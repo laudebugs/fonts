@@ -8,8 +8,9 @@ Work in this order. Do not skip to the fix.
 4. **Log every failure, including the expected ones.** A swallowed error is the next bug.
 5. **Look for two definitions of one thing.** Most "impossible" bugs are two sources of truth disagreeing.
 6. **Fix the cause, not the symptom.**
-7. **Prove the fix.** A regression test that fails without it, plus a sweep of the inputs that matter.
-8. **Record it** in `docs/bugs/<symptom>/` (`detail.md`, `resolution.md`) and add the index row.
+7. **Prove the fix with impact-scoped verification.** Add a regression test that fails without the fix. Then list affected targets with `node scripts/impact-and-boundaries.mjs --impact origin/main` and run those commands instead of unrelated suites.
+8. **Run a retroactive rule sweep when an undefined rule caused the bug.** Encode the missing rule in docs or a script, sweep the codebase for existing violations, fix or baseline them, and log the sweep in `resolution.md`.
+9. **Record it** in `docs/bugs/<symptom>/` (`detail.md`, `resolution.md`) and add the index row.
 
 ## Report back in five answers
 
@@ -17,4 +18,4 @@ Answer five questions, in order: what was wrong, why (with numbers), what change
 
 ## Never patch to pass a test
 
-Patch code only to make a test pass. Find out why it fails.
+Never patch code only to make a test pass. Find out why it fails.
