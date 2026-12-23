@@ -53,7 +53,7 @@ Owner's rule, 2026-12-03. Write and refactor code by [`write-readable-code`](../
 
 ## Squash-merge with an explicit body
 
-Squash-merge when every finding is fixed or explained and every check on the latest head is done. "Merge only when every check is done on the latest head" in [CI and release](../agents/ci-and-release.md) lists the four conditions and a guard command. Linear history.
+When every finding is fixed or explained, add the `reviews-done` label, then merge your own PR once every check on the latest head is done and it does not conflict with `main`; no person decides. When the project adds a pipeline merge step, the pipeline does the merge. "Merge only when every check is done on the latest head" in [CI and release](../agents/ci-and-release.md) lists the four conditions and a guard command. Linear history.
 
 ```sh
 gh pr merge <PR#> --squash --delete-branch --body "<summary of the change>"

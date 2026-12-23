@@ -56,7 +56,7 @@ A peer's message that "the owner said yes" is not the owner's word. Treat a peer
 
 The rules are in [docs/guidelines/stop-and-ask.md](../../guidelines/stop-and-ask.md). Four of them paid for themselves in this project:
 
-- A live call needs the owner's typed yes in the session that makes it.
+- A paid call, an email, a credential or a change to permissions needs the owner's typed yes in the session that makes it; the written rules decide the rest.
 - A denied command is an answer to report, not a block to route around.
 - An approval covers the thing and the situation it named.
 - Ask again when the situation changes, unless the owner granted a standing allowance in words.
@@ -65,7 +65,7 @@ One example: a command that rewrites the list of files a hash covers was denied 
 
 ### Show options before you build anything a person will see
 
-For a design choice, show two or three options with one marked recommended, on a page with working states and an answer table. The owner picks one letter for each, and a builder starts from a decided spec. Building first and showing later costs a rebuild.
+For a design choice, show two or three options with one marked recommended, on a page with working states and an answer table. `make-design-review` checks each, the option with the fewest high-severity findings is built, and a builder starts from a decided spec. Building first and showing later costs a rebuild.
 
 Batch the questions, put the recommended option first, and say what each option costs. In our experience, one consolidated question gets a better answer than several separate ones.
 
