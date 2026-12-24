@@ -24,6 +24,13 @@ target/
 dist/
 coverage/
 
+# Raw web captures, HAR archives, and native browser shell caches (NEVER commit)
+captures/
+*.har
+*.har.json
+.cef-cache/
+.cef-profile/
+
 # Worktrees created inside the repo, and per-machine agent settings
 .worktrees/
 .claude/settings.local.json

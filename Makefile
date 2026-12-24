@@ -16,6 +16,7 @@ check-docs: ## Todo board, policy/ledger, doc index, fact-check log, 5Cs prose, 
 	@$(STEP) "check-doc-indexes" node scripts/check-doc-indexes.mjs
 	@$(STEP) "check-fact-log" node scripts/check-fact-log.mjs
 	@$(STEP) "check-prose" node scripts/check-prose.mjs
+	@$(STEP) "check-sites" node scripts/check-sites.mjs
 	@# A merge's conflict markers start a line, e.g. "<<<<<<< HEAD". git grep exits 1 when it finds none.
 	@git grep -nIE '^(<{7}|>{7}) ' -- .; status=$$?; \
 	if [ $$status -eq 0 ]; then echo "check-docs: a merge left conflict markers in the files above"; exit 1; fi; \

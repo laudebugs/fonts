@@ -27,6 +27,7 @@ These lessons come from one project: an assistant that reads a messy spreadsheet
 | [correctness-first.md](correctness-first.md) | Decide what code guarantees, what the model may do, and how to prove it |
 | [human-in-the-loop.md](human-in-the-loop.md) | Decide when the product asks its user, and when your agents ask you |
 | [running-several-agents.md](running-several-agents.md) | Split work among sessions and land it without drift |
+| [site-atlas-research.md](site-atlas-research.md) | Document third-party websites with live captures and an independent reviewer pass |
 | [first-week-checklist.md](first-week-checklist.md) | Set up a new project so that the first week goes right |
 
 ## Evidence and limits

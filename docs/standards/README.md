@@ -8,4 +8,5 @@ Open every standards doc with its scope (what it covers and does not) and "`AGEN
 |---|---|
 | [TEMPLATE.md](TEMPLATE.md) | Skeleton to copy for a new standards doc |
 | [components.md](components.md) | Designing, approving and building shared UI components, and the generic patterns they must avoid |
+| [desktop-browser-apps.md](desktop-browser-apps.md) | Genuine browser runtimes (no spoofing), cookie/process isolation, host-verified origins, and gated external writes |
 | [testing.md](testing.md) | What a test proves, at which level, and the budgets that keep `make test` fast |
