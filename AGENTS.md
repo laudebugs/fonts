@@ -26,6 +26,7 @@ Decisions are recorded as ADRs (architecture decision records) in `docs/decision
 | `docs/guidelines/stop-and-ask.md` | Any decision the rules leave open, a limit, a merge, a live call, spending, a secret, or a denied command |
 | `docs/guides/building-agentically/` | Planning how several agents and one owner will build something that must come out right |
 | `docs/standards/components.md` | Designing or building a shared UI component, or any control on a page |
+| `docs/standards/safari-apple-pwa.md` | Building or optimizing standalone iOS/macOS Safari PWAs, Service Workers, Web Push, or offline media |
 | `docs/reference/component-list.md` | Planning a component library, or looking for an existing part before writing a new one |
 | `docs/standards/testing.md` | Writing, changing or removing a test |
 | `docs/standards/` | Coding, writing, and other standards for this project |
