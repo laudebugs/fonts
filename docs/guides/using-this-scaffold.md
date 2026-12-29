@@ -29,7 +29,7 @@ scripts/setup-bare-clone.sh git@github.com:you/new-project.git ~/git
 
 1. Research in `docs/research/<topic>/` if the problem is unfamiliar.
 2. Write a plan from `docs/plans/TEMPLATE.md`.
-3. Break it into todos in `docs/todos/ready/`.
+3. Break it into todos in `docs/todos/ready/`. For an app with pages, choose its parts from the [component list](../reference/component-list.md) first.
 4. First ADR: the stack choice.
 5. Work the board: `make todos`.
 

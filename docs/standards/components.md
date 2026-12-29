@@ -51,7 +51,9 @@ Each pattern below reads as a template default. When you reject one, name its re
    *Reason: in December 2026, a dot reused for focus spread to every control. Owner, 2026-12-10: "let's remove this dot - why did we add it?" Its removal left 10 to 24 px gutters behind until a second pass measured every left edge.*
 9. **No pill-shaped controls.** Never give a button, chip, switch or tab fully rounded ends: no `border-radius` of 999 px, and no 50% on a box that is not square. Draw a view switch or tabs as links, with the current-page marker, not as a filled segmented control. **(Target)**
    *Reason: the filled pill is a template default. The owner's board replaced the filled view switch with links on 2026-12-10.*
-10. **No stock icon set.** Draw your own icons on one grid (16 px, with 20 and 24 px variants), one line width, round caps and `currentColor`. Serve them through one `Icon` component with a typed list of names. Mark icons `aria-hidden`, and put a word beside every icon that means something. Keep licensed brand marks, such as a partner's product icon, in their own folder and use them only as their licence allows. **(Target)**
+10. **No stock icon set.** Draw your own icons on one grid (16 px, with 20 and 24 px variants), one line width, round caps and `currentColor`. Serve them through one `Icon` component with a typed list of names. Mark icons `aria-hidden`, and put a word beside every icon that means something.
+
+    The exception is an `IconButton` with an icon that everyone knows: it carries its name as a label for screen readers. Keep licensed brand marks, such as a partner's product icon, in their own folder and use them only as their licence allows. **(Target)**
     *Reason: widely used icon sets make every app look alike, and icons drawn ad hoc in each component drift in weight and alignment.*
 11. **Centre chevrons and icons on the text, and measure it.** Use one shared chevron, drawn as a shape rather than a "⌄" character. Centre it on the label's x-height, within 0.5 px at every size in use, and turn it to show open. **(Target)**
     *Reason: a text chevron sits where the font puts it. Owner, 2026-12-10: "let's align these arrows with the text"; the menu's chevron had sat 2.1 px low.*
@@ -107,6 +109,11 @@ Each pattern below reads as a template default. When you reject one, name its re
     *Reason: tokenized glass lets teams adopt translucent surfaces cleanly without sacrificing WCAG AA legibility or leaking inline blur rules across components (owner's decision, 2026-12-23).*
 
 Known exceptions to remove when touched: <!-- FILL IN: today's side stripes, native selects, second focus rings and stray inline icons, from the check's baseline -->
+
+### Start from the complete list
+
+21. **Go through the [component list](../reference/component-list.md) before you draw the board and before you write a new part.** It names the parts of a finished app, what each one is for, and which part to use instead. Say for each one whether the app needs it. **(Target)**
+    *Reason: the parts that nobody listed, such as progress, tags and panels that open, were built late in that app. By then, several pages had their own.*
 
 ## 3. Budgets and bounds
 
