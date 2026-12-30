@@ -1,6 +1,13 @@
 export type FontCategory = "pixel" | "sans" | "serif" | "display" | "mono" | "script";
 export type FontSource = "vercel" | "uses" | "scaffold" | "fontshare" | "awwwards";
-export type FontLicense = "OFL-1.1" | "Apache-2.0" | "MIT" | "ITF-FFL" | "Commercial" | "Verify";
+export type FontLicense =
+  | "OFL-1.1"
+  | "Apache-2.0"
+  | "MIT"
+  | "ITF-FFL"
+  | "Personal-Free"
+  | "Commercial"
+  | "Check-License";
 export type FontProvider = "self-hosted" | "google" | "fontsource" | "fontshare" | "external";
 
 export interface AxisStop {
@@ -34,6 +41,7 @@ export interface FontEntry {
   category: FontCategory;
   sources: FontSource[];
   license: FontLicense;
+  licenseTag: string;
   licenseNote: string;
   variable: boolean;
   axes: FontAxis[];
@@ -62,7 +70,7 @@ export interface FilterState {
   weight: number;
   category: FontCategory | "all";
   source: FontSource | "all";
-  license: "all" | "open" | "itf" | "verify";
+  license: "all" | "open" | FontLicense;
   variableOnly: boolean;
   liveOnly: boolean;
   shortlistOnly: boolean;

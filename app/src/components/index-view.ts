@@ -1,7 +1,8 @@
-import type { FilterState, FontCategory, FontEntry, FontSource } from "../types";
+import type { FilterState, FontCategory, FontEntry, FontLicense, FontSource } from "../types";
 import type { PairingState } from "../lib/state";
 import { esc } from "../lib/dom";
 import { ensureFontLoaded, getSpecimenFontFamily, isLiveFont } from "../lib/font-loader";
+import { isOpenLicense, renderLicenseTag } from "../lib/licenses";
 
 export const SAMPLE_PRESETS: { id: string; label: string; text: string }[] = [
   { id: "editorial", label: "Editorial", text: "Designing interfaces from Nairobi to Cape Town — 0123456789" },
@@ -45,11 +46,10 @@ export function filterFonts(fonts: FontEntry[], filters: FilterState, shortlist:
     if (filters.variableOnly && !f.variable) return false;
     if (filters.liveOnly && !isLiveFont(f)) return false;
     if (filters.shortlistOnly && !shortlist.has(f.slug)) return false;
-    if (filters.license === "open" && !["OFL-1.1", "Apache-2.0", "MIT"].includes(f.license)) return false;
-    if (filters.license === "itf" && f.license !== "ITF-FFL") return false;
-    if (filters.license === "verify" && !["Verify", "Commercial"].includes(f.license)) return false;
+    if (filters.license === "open" && !isOpenLicense(f.license)) return false;
+    if (filters.license !== "all" && filters.license !== "open" && f.license !== filters.license) return false;
     if (q) {
-      const hay = `${f.name} ${f.designer} ${f.category} ${f.license} ${f.tags.join(" ")} ${f.sources.join(" ")} ${f.axes.map((a) => a.tag).join(" ")}`.toLowerCase();
+      const hay = `${f.name} ${f.designer} ${f.category} ${f.license} ${f.licenseTag} ${f.tags.join(" ")} ${f.sources.join(" ")} ${f.axes.map((a) => a.tag).join(" ")}`.toLowerCase();
       if (!hay.includes(q)) return false;
     }
     return true;
@@ -233,14 +233,33 @@ export function renderIndexShell(
           </div>
         </div>
 
+        <div class="filter-row">
+          <span class="mono-label row-tag">LICENCE</span>
+          <div class="chip-row">
+            ${(
+              [
+                ["all", "All Licences"],
+                ["open", "All Open (OFL / Apache / MIT)"],
+                ["OFL-1.1", "SIL OFL 1.1"],
+                ["ITF-FFL", "ITF Free Font License"],
+                ["Personal-Free", "Free for Personal Use"],
+                ["Commercial", "Commercial"],
+                ["Check-License", "Check License"],
+              ] as [FilterState["license"], string][]
+            )
+              .map(
+                ([id, label]) =>
+                  `<button type="button" class="chip ${filters.license === id ? "is-active" : ""}" data-lic="${id}">${label}</button>`
+              )
+              .join("")}
+          </div>
+        </div>
+
         <div class="filter-row filter-row-split">
           <div class="chip-row">
             <span class="mono-label row-tag">FILTER</span>
             <button type="button" class="chip ${filters.variableOnly ? "is-active" : ""}" data-toggle-var>Variable Only</button>
             <button type="button" class="chip ${filters.liveOnly ? "is-active" : ""}" data-toggle-live>Live Preview Only</button>
-            <button type="button" class="chip ${filters.license === "open" ? "is-active" : ""}" data-lic="open">OFL / Open</button>
-            <button type="button" class="chip ${filters.license === "itf" ? "is-active" : ""}" data-lic="itf">ITF Free</button>
-            <button type="button" class="chip ${filters.license === "verify" ? "is-active" : ""}" data-lic="verify">Foundry / Verify</button>
           </div>
           <div class="chip-row">
             <span class="mono-label row-tag">PRESET</span>
@@ -286,13 +305,6 @@ export function renderFontCard(
   const isGeistElsh = font.axes.some((a) => a.tag === "ELSH");
   const isHeading = pairing.headingSlug === font.slug;
   const isBody = pairing.bodySlug === font.slug;
-
-  const licClass =
-    font.license === "OFL-1.1" || font.license === "Apache-2.0" || font.license === "MIT"
-      ? "badge-open"
-      : font.license === "ITF-FFL"
-        ? "badge-itf"
-        : "badge-verify";
 
   const sourceBadges = font.sources
     .slice(0, 2)
@@ -368,7 +380,7 @@ export function renderFontCard(
 
       <div class="card-foot">
         <div class="badge-row">
-          <span class="badge ${licClass}">${esc(font.license)}</span>
+          ${renderLicenseTag(font, { clickable: true })}
           ${sourceBadges}
           ${axisBadges}
           ${!live ? `<span class="badge">Foundry Link</span>` : ""}
