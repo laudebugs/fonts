@@ -1,7 +1,8 @@
 import "./styles/main.css";
 import rawCatalog from "./data/fonts.json";
-import type { FilterState, FontCategory, FontEntry, FontSource } from "./types";
+import type { FontCategory, FontEntry, FontSource, LicenseFilterValue } from "./types";
 import { ensureFontLoaded, isLiveFont } from "./lib/font-loader";
+import { toggleMultiFilter } from "./lib/filter";
 import { copyToClipboard, esc, showToast } from "./lib/dom";
 import {
   applyThemePref,
@@ -281,22 +282,21 @@ appRoot.addEventListener("click", (event) => {
   }
 
   if (target.dataset.cat) {
-    filters.category = target.dataset.cat as FontCategory | "all";
+    filters.categories = toggleMultiFilter(filters.categories, target.dataset.cat as FontCategory | "all");
     visibleLimit = PAGE_CHUNK;
     render();
     return;
   }
 
   if (target.dataset.src) {
-    filters.source = target.dataset.src as FontSource | "all";
+    filters.sources = toggleMultiFilter(filters.sources, target.dataset.src as FontSource | "all");
     visibleLimit = PAGE_CHUNK;
     render();
     return;
   }
 
   if (target.dataset.lic) {
-    const next = target.dataset.lic as FilterState["license"];
-    filters.license = filters.license === next ? "all" : next;
+    filters.licenses = toggleMultiFilter(filters.licenses, target.dataset.lic as LicenseFilterValue | "all");
     visibleLimit = PAGE_CHUNK;
     render();
     return;

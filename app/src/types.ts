@@ -62,15 +62,17 @@ export interface FontEntry {
   featuredRank?: number;
 }
 
+export type LicenseFilterValue = "open" | FontLicense;
+
 export interface FilterState {
   query: string;
   sampleText: string;
   size: number;
   tracking: number;
   weight: number;
-  category: FontCategory | "all";
-  source: FontSource | "all";
-  license: "all" | "open" | FontLicense;
+  categories: FontCategory[];
+  sources: FontSource[];
+  licenses: LicenseFilterValue[];
   variableOnly: boolean;
   liveOnly: boolean;
   shortlistOnly: boolean;

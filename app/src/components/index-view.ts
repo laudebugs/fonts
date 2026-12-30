@@ -1,8 +1,9 @@
-import type { FilterState, FontCategory, FontEntry, FontLicense, FontSource } from "../types";
+import type { FilterState, FontCategory, FontEntry, FontSource, LicenseFilterValue } from "../types";
 import type { PairingState } from "../lib/state";
 import { esc } from "../lib/dom";
 import { ensureFontLoaded, getSpecimenFontFamily, isLiveFont } from "../lib/font-loader";
-import { isOpenLicense, renderLicenseTag } from "../lib/licenses";
+import { renderLicenseTag } from "../lib/licenses";
+export { filterFonts } from "../lib/filter";
 
 export const SAMPLE_PRESETS: { id: string; label: string; text: string }[] = [
   { id: "editorial", label: "Editorial", text: "Designing interfaces from Nairobi to Cape Town — 0123456789" },
@@ -38,30 +39,15 @@ const SOURCE_LABELS: Record<FontSource, string> = {
   awwwards: "Awwwards",
 };
 
-export function filterFonts(fonts: FontEntry[], filters: FilterState, shortlist: Set<string>): FontEntry[] {
-  const q = filters.query.trim().toLowerCase();
-  const out = fonts.filter((f) => {
-    if (filters.category !== "all" && f.category !== filters.category) return false;
-    if (filters.source !== "all" && !f.sources.includes(filters.source)) return false;
-    if (filters.variableOnly && !f.variable) return false;
-    if (filters.liveOnly && !isLiveFont(f)) return false;
-    if (filters.shortlistOnly && !shortlist.has(f.slug)) return false;
-    if (filters.license === "open" && !isOpenLicense(f.license)) return false;
-    if (filters.license !== "all" && filters.license !== "open" && f.license !== filters.license) return false;
-    if (q) {
-      const hay = `${f.name} ${f.designer} ${f.category} ${f.license} ${f.licenseTag} ${f.tags.join(" ")} ${f.sources.join(" ")} ${f.axes.map((a) => a.tag).join(" ")}`.toLowerCase();
-      if (!hay.includes(q)) return false;
-    }
-    return true;
-  });
-
-  if (filters.sort === "az") {
-    out.sort((a, b) => a.name.localeCompare(b.name));
-  } else if (filters.sort === "axes") {
-    out.sort((a, b) => (b.axes.length - a.axes.length) || Number(isLiveFont(b)) - Number(isLiveFont(a)) || a.name.localeCompare(b.name));
-  }
-  return out;
-}
+const LICENSE_OPTIONS: [LicenseFilterValue | "all", string][] = [
+  ["all", "All Licences"],
+  ["open", "All Open (OFL / Apache / MIT)"],
+  ["OFL-1.1", "SIL OFL 1.1"],
+  ["ITF-FFL", "ITF Free Font License"],
+  ["Personal-Free", "Free for Personal Use"],
+  ["Commercial", "Commercial"],
+  ["Check-License", "Check License"],
+];
 
 export function renderPairingLabDrawer(
   pairing: PairingState,
@@ -143,9 +129,9 @@ export function renderIndexShell(
   mobileFiltersOpen: boolean
 ): string {
   const activeFilterCount =
-    (filters.category !== "all" ? 1 : 0) +
-    (filters.source !== "all" ? 1 : 0) +
-    (filters.license !== "all" ? 1 : 0) +
+    filters.categories.length +
+    filters.sources.length +
+    filters.licenses.length +
     (filters.variableOnly ? 1 : 0) +
     (filters.liveOnly ? 1 : 0);
 
@@ -217,49 +203,39 @@ export function renderIndexShell(
       <div class="toolbar-filters ${mobileFiltersOpen ? "is-open" : ""}">
         <div class="filter-row">
           <span class="mono-label row-tag">STYLE</span>
-          <div class="chip-row">
-            ${CATEGORIES.map(
-              (c) => `<button type="button" class="chip ${filters.category === c.id ? "is-active" : ""}" data-cat="${c.id}">${c.label}</button>`
-            ).join("")}
+          <div class="chip-row" role="group" aria-label="Filter by style (multi-select)">
+            ${CATEGORIES.map((c) => {
+              const active = c.id === "all" ? filters.categories.length === 0 : filters.categories.includes(c.id);
+              return `<button type="button" class="chip ${active ? "is-active" : ""}" aria-pressed="${active}" data-cat="${c.id}">${c.label}</button>`;
+            }).join("")}
           </div>
         </div>
 
         <div class="filter-row">
           <span class="mono-label row-tag">SOURCE</span>
-          <div class="chip-row">
-            ${SOURCES.map(
-              (s) => `<button type="button" class="chip ${filters.source === s.id ? "is-active" : ""}" data-src="${s.id}">${s.label}</button>`
-            ).join("")}
+          <div class="chip-row" role="group" aria-label="Filter by source (multi-select)">
+            ${SOURCES.map((s) => {
+              const active = s.id === "all" ? filters.sources.length === 0 : filters.sources.includes(s.id);
+              return `<button type="button" class="chip ${active ? "is-active" : ""}" aria-pressed="${active}" data-src="${s.id}">${s.label}</button>`;
+            }).join("")}
           </div>
         </div>
 
         <div class="filter-row">
           <span class="mono-label row-tag">LICENCE</span>
-          <div class="chip-row">
-            ${(
-              [
-                ["all", "All Licences"],
-                ["open", "All Open (OFL / Apache / MIT)"],
-                ["OFL-1.1", "SIL OFL 1.1"],
-                ["ITF-FFL", "ITF Free Font License"],
-                ["Personal-Free", "Free for Personal Use"],
-                ["Commercial", "Commercial"],
-                ["Check-License", "Check License"],
-              ] as [FilterState["license"], string][]
-            )
-              .map(
-                ([id, label]) =>
-                  `<button type="button" class="chip ${filters.license === id ? "is-active" : ""}" data-lic="${id}">${label}</button>`
-              )
-              .join("")}
+          <div class="chip-row" role="group" aria-label="Filter by licence (multi-select)">
+            ${LICENSE_OPTIONS.map(([id, label]) => {
+              const active = id === "all" ? filters.licenses.length === 0 : filters.licenses.includes(id);
+              return `<button type="button" class="chip ${active ? "is-active" : ""}" aria-pressed="${active}" data-lic="${id}">${label}</button>`;
+            }).join("")}
           </div>
         </div>
 
         <div class="filter-row filter-row-split">
           <div class="chip-row">
             <span class="mono-label row-tag">FILTER</span>
-            <button type="button" class="chip ${filters.variableOnly ? "is-active" : ""}" data-toggle-var>Variable Only</button>
-            <button type="button" class="chip ${filters.liveOnly ? "is-active" : ""}" data-toggle-live>Live Preview Only</button>
+            <button type="button" class="chip ${filters.variableOnly ? "is-active" : ""}" aria-pressed="${filters.variableOnly}" data-toggle-var>Variable Only</button>
+            <button type="button" class="chip ${filters.liveOnly ? "is-active" : ""}" aria-pressed="${filters.liveOnly}" data-toggle-live>Live Preview Only</button>
           </div>
           <div class="chip-row">
             <span class="mono-label row-tag">PRESET</span>
