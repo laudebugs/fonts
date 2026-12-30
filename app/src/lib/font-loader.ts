@@ -4,14 +4,13 @@ const loadedKeys = new Set<string>();
 
 /**
  * Builds a Google Fonts CSS2 URL that requests all known variable axes
- * (sorted alphabetically by tag per Google Fonts API v2 specification).
+ * (sorted lowercase-first, then alphabetical per Google Fonts API v2 spec).
  */
 export function buildGoogleFontsUrl(font: FontEntry): string | null {
   if (!font.googleFamily) return null;
   const family = encodeURIComponent(font.googleFamily).replace(/%20/g, "+");
 
   if (font.variable && font.axes.length > 0) {
-    // Google Fonts CSS2 requires lowercase axes before uppercase axes, alphabetical within each group
     const sorted = [...font.axes].sort((a, b) => {
       const aLower = a.tag === a.tag.toLowerCase();
       const bLower = b.tag === b.tag.toLowerCase();
@@ -110,5 +109,9 @@ export function getFallbackStack(category: FontEntry["category"]): string {
 export function getSpecimenFontFamily(font: FontEntry): string {
   const fallback = getFallbackStack(font.category);
   if (font.provider === "external") return fallback;
+  // @fontsource-variable packages declare "<Family> Variable" in their @font-face rule
+  if (font.provider === "fontsource" && font.variable) {
+    return `"${font.cssFamily} Variable", "${font.cssFamily}", ${fallback}`;
+  }
   return `"${font.cssFamily}", ${fallback}`;
 }

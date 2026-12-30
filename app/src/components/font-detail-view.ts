@@ -1,7 +1,8 @@
-import type { FontEntry } from "../types";
+import type { FontAxis, FontEntry } from "../types";
 import { esc } from "../lib/dom";
 import { ensureFontLoaded, getSpecimenFontFamily, isLiveFont } from "../lib/font-loader";
 import { renderLicenseTag } from "../lib/licenses";
+import type { LocalLoadedFont } from "../lib/local-font";
 import {
   GLYPH_SETS,
   renderDetailPairingPanel,
@@ -28,6 +29,7 @@ export interface StudioState {
   align: "left" | "center" | "right";
   smooth: "antialiased" | "auto";
   openType: Record<string, boolean>;
+  localFont: LocalLoadedFont | null;
   tabs: DetailTabState;
 }
 
@@ -86,6 +88,7 @@ export function createStudioState(font: FontEntry): StudioState {
     align: "left",
     smooth: "antialiased",
     openType,
+    localFont: null,
     tabs: {
       activeTab: "waterfall",
       glyphSet: "upper",
@@ -97,14 +100,20 @@ export function createStudioState(font: FontEntry): StudioState {
   };
 }
 
+export function getEffectiveAxes(font: FontEntry, studio: StudioState): FontAxis[] {
+  if (studio.localFont?.axes?.length) return studio.localFont.axes;
+  return font.axes;
+}
+
 export function buildLiveCssString(font: FontEntry, studio: StudioState): {
   fvarCss: string;
   otCss: string;
   fullCss: string;
   activeWeight: number;
 } {
-  const fvarCss = font.axes.length
-    ? font.axes.map((ax) => `"${ax.tag}" ${studio.axisValues[ax.tag] ?? ax.def}`).join(", ")
+  const axes = getEffectiveAxes(font, studio);
+  const fvarCss = axes.length
+    ? axes.map((ax) => `"${ax.tag}" ${studio.axisValues[ax.tag] ?? ax.def}`).join(", ")
     : "";
   const activeOT = Object.entries(studio.openType)
     .filter(([, on]) => on)
@@ -113,7 +122,7 @@ export function buildLiveCssString(font: FontEntry, studio: StudioState): {
     .map(([tag, on]) => `"${tag}" ${on ? 1 : 0}`)
     .join(", ");
 
-  const activeWeight = font.axes.some((a) => a.tag === "wght")
+  const activeWeight = axes.some((a) => a.tag === "wght")
     ? Math.round(studio.axisValues.wght ?? 400)
     : studio.staticWeight;
 
@@ -176,8 +185,11 @@ export function renderFontDetailView(
   fontsBySlug: Map<string, FontEntry>
 ): string {
   ensureFontLoaded(font);
-  const live = isLiveFont(font);
-  const fam = getSpecimenFontFamily(font);
+  const live = isLiveFont(font) || Boolean(studio.localFont);
+  const fam = studio.localFont
+    ? `"${studio.localFont.familyName}", ${getSpecimenFontFamily(font)}`
+    : getSpecimenFontFamily(font);
+  const axes = getEffectiveAxes(font, studio);
   const { fvarCss, otCss, fullCss, activeWeight } = buildLiveCssString(font, studio);
   const instances = getInstancePresets(font);
   const slnt = studio.axisValues.slnt ?? 0;
@@ -236,8 +248,9 @@ export function renderFontDetailView(
         <div class="detail-header-main">
           <div class="badge-row">
             ${renderLicenseTag(font, { jumpToRights: true })}
+            <span class="badge">${esc(font.region)} · ${esc(font.country)}</span>
             ${font.sources.map((s) => `<span class="badge">${esc(s)}</span>`).join("")}
-            ${font.variable ? `<span class="badge badge-axis">Variable · ${font.axes.length || 1} Axis${font.axes.length > 1 ? "es" : ""}</span>` : `<span class="badge">Static</span>`}
+            ${font.variable || axes.length > 0 ? `<span class="badge badge-axis">Variable · ${axes.length || 1} Axis${axes.length > 1 ? "es" : ""}</span>` : `<span class="badge">Static</span>`}
             ${font.provider === "self-hosted" ? `<span class="badge badge-open">Self-Hosted WOFF2</span>` : ""}
           </div>
           <h1 class="detail-title" style="${live ? `font-family: ${esc(fam)};` : ""}">${esc(font.name)}</h1>
@@ -296,20 +309,39 @@ export function renderFontDetailView(
           <div class="stage-surface stage-surface-${studio.surface}">
             ${
               !live
-                ? `<div class="external-stage-banner">
-                     <span>External foundry typeface — live webfont is hosted only on the foundry's site.</span>
-                     <a href="${esc(font.foundryUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-xs btn-primary">Open Foundry ↗</a>
+                ? `<div class="external-stage-panel">
+                     <div class="mono-label accent-text">EXTERNAL FOUNDRY TYPEFACE · NOT STREAMED OVER PUBLIC CDN</div>
+                     <h2 class="external-stage-title">${esc(font.name)}</h2>
+                     <p class="muted-note">
+                       This typeface is hosted on <strong>${esc(font.designer)}</strong>'s site and cannot be streamed publicly without redistributing its files. Open the foundry page to view or download it, or load your own local <code>.woff2</code> / <code>.ttf</code> / <code>.otf</code> copy below to test live in the Property Studio (stays 100% in your browser).
+                     </p>
+                     <div class="external-stage-actions">
+                       <a href="${esc(font.foundryUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-primary">Open Foundry Specimen ↗</a>
+                       ${font.awwwardsUrl ? `<a href="${esc(font.awwwardsUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-sm">Awwwards Showcase ↗</a>` : ""}
+                       <label class="btn btn-sm local-upload-btn">
+                         Test Local Font File (.woff2 / .ttf / .otf)
+                         <input type="file" accept=".woff2,.woff,.ttf,.otf" data-local-font-input hidden />
+                       </label>
+                     </div>
                    </div>`
-                : ""
+                : `
+                  ${
+                    studio.localFont
+                      ? `<div class="external-stage-banner">
+                           <span>Testing local file: <strong>${esc(studio.localFont.fileName)}</strong> (in-browser only, never uploaded)</span>
+                           <button type="button" class="btn btn-xs" data-clear-local-font>Clear Local File</button>
+                         </div>`
+                      : ""
+                  }
+                  <div
+                    id="detail-specimen"
+                    class="detail-specimen"
+                    contenteditable="true"
+                    spellcheck="false"
+                    aria-label="Editable live font specimen"
+                    style="${esc(stageInlineStyle)}"
+                  >${esc(studio.sampleText)}</div>`
             }
-            <div
-              id="detail-specimen"
-              class="detail-specimen"
-              contenteditable="true"
-              spellcheck="false"
-              aria-label="Editable live font specimen"
-              style="${esc(stageInlineStyle)}"
-            >${esc(studio.sampleText)}</div>
           </div>
 
           <div class="live-css-bar">
@@ -329,14 +361,14 @@ export function renderFontDetailView(
 
           <div class="studio-section">
             <div class="section-meta">
-              <span class="mono-label">${font.axes.length ? "VARIABLE AXES (FVAR)" : "FONT WEIGHTS (STATIC)"}</span>
-              <span class="badge">${font.axes.length ? `${font.axes.length} active` : "Static"}</span>
+              <span class="mono-label">${axes.length ? "VARIABLE AXES (FVAR)" : "FONT WEIGHTS (STATIC)"}</span>
+              <span class="badge">${axes.length ? `${axes.length} active` : "Static"}</span>
             </div>
 
             ${
-              font.axes.length
+              axes.length
                 ? `<div class="axes-list">
-                    ${font.axes
+                    ${axes
                       .map((ax) => {
                         const v = studio.axisValues[ax.tag] ?? ax.def;
                         const stopMatch = ax.stops?.find((s) => Math.abs(s.value - v) <= 2);

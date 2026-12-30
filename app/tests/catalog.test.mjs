@@ -51,27 +51,58 @@ test("Geist Pixel and Geist Serif carry verified ELSH variable axes and self-hos
   }
 });
 
-test("every font carries a canonical license, licenseTag, licenseNote, and license:* tag", () => {
-  const allowed = new Set([
+test("every font carries a canonical license, licenseTag, licenseNote, region, country, and tags", () => {
+  const allowedLic = new Set([
     "OFL-1.1",
     "Apache-2.0",
     "MIT",
+    "CC0-1.0",
     "ITF-FFL",
     "Personal-Free",
     "Commercial",
     "Check-License",
   ]);
+  const allowedRegions = new Set([
+    "Africa",
+    "Europe",
+    "Asia",
+    "Middle East",
+    "North America",
+    "Latin America",
+    "Global",
+  ]);
   for (const f of fonts) {
-    assert.ok(allowed.has(f.license), `unexpected license ${f.license} on ${f.slug}`);
+    assert.ok(allowedLic.has(f.license), `unexpected license ${f.license} on ${f.slug}`);
+    assert.ok(allowedRegions.has(f.region), `unexpected region ${f.region} on ${f.slug}`);
+    assert.ok(typeof f.country === "string" && f.country.length > 0, `missing country on ${f.slug}`);
     assert.ok(typeof f.licenseTag === "string" && f.licenseTag.length > 0, `missing licenseTag on ${f.slug}`);
     assert.ok(typeof f.licenseNote === "string" && f.licenseNote.length > 0, `missing licenseNote on ${f.slug}`);
     assert.ok(
       Array.isArray(f.tags) && f.tags.includes(`license:${f.license.toLowerCase()}`),
       `missing canonical license:* tag on ${f.slug}`
     );
-    if (!["OFL-1.1", "Apache-2.0", "MIT"].includes(f.license)) {
+    if (!["OFL-1.1", "Apache-2.0", "MIT", "CC0-1.0"].includes(f.license)) {
       assert.notEqual(f.provider, "self-hosted", `${f.slug} (${f.license}) must not be self-hosted`);
     }
+  }
+
+  // Spot-check open-source report additions & regions
+  assert.equal(fonts.find((f) => f.slug === "sankofa-display")?.region, "Africa");
+  assert.equal(fonts.find((f) => f.slug === "matemasie")?.country, "Côte d'Ivoire");
+  assert.equal(fonts.find((f) => f.slug === "zain")?.region, "Middle East");
+  assert.equal(fonts.find((f) => f.slug === "aileron")?.license, "CC0-1.0");
+  assert.equal(fonts.find((f) => f.slug === "atkinson-hyperlegible")?.region, "North America");
+});
+
+test("every curated /lab pairing references live fonts in fonts.json", () => {
+  const labSrc = fs.readFileSync(path.join(APP_DIR, "src/components/lab-view.ts"), "utf8");
+  const slugRefs = Array.from(labSrc.matchAll(/(?:headingSlug|bodySlug|monoSlug):\s*"([a-z0-9-]+)"/g)).map((m) => m[1]);
+  assert.ok(slugRefs.length >= 30, "expected >= 10 curated trios in lab-view.ts");
+  const bySlug = new Map(fonts.map((f) => [f.slug, f]));
+  for (const slug of slugRefs) {
+    const f = bySlug.get(slug);
+    assert.ok(f, `curated pairing references missing font slug: ${slug}`);
+    assert.notEqual(f.provider, "external", `curated pairing font must render live: ${slug}`);
   }
 });
 

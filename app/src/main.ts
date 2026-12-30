@@ -1,13 +1,15 @@
 import "./styles/main.css";
 import rawCatalog from "./data/fonts.json";
-import type { FontCategory, FontEntry, FontSource, LicenseFilterValue } from "./types";
+import type { FontCategory, FontEntry, FontRegion, FontSource, LicenseFilterValue } from "./types";
 import { ensureFontLoaded, isLiveFont } from "./lib/font-loader";
 import { toggleMultiFilter } from "./lib/filter";
-import { copyToClipboard, esc, showToast } from "./lib/dom";
+import { copyToClipboard, showToast } from "./lib/dom";
+import { loadLocalFontFile } from "./lib/local-font";
+import { handleLabClick, handleLabInput } from "./lib/lab-events";
 import {
   applyThemePref,
   createInitialFilters,
-  createInitialPairing,
+  createInitialLab,
   cycleThemePref,
   getThemePref,
   loadShortlist,
@@ -20,13 +22,14 @@ import {
   filterFonts,
   renderFontCard,
   renderIndexShell,
-  renderPairingLabDrawer,
   SAMPLE_PRESETS,
 } from "./components/index-view";
+import { renderLabView } from "./components/lab-view";
 import {
   buildLiveCssString,
   createStudioState,
   DETAIL_PRESETS,
+  getEffectiveAxes,
   getInstancePresets,
   renderFontDetailView,
   type StudioState,
@@ -38,7 +41,7 @@ const VARIABLE_COUNT = FONTS.filter((f) => f.variable).length;
 const PAGE_CHUNK = 48;
 
 const filters = createInitialFilters();
-const pairing = createInitialPairing();
+const lab = createInitialLab();
 const shortlist = loadShortlist();
 
 let themePref: ThemePref = getThemePref();
@@ -98,14 +101,13 @@ function renderCatalogCards(): void {
 
   const matched = filterFonts(FONTS, filters, shortlist);
   if (countEl) countEl.textContent = String(matched.length);
-
   resultsEl.className = `catalog-${filters.viewMode}`;
 
   if (matched.length === 0) {
     resultsEl.innerHTML = `
       <div class="empty-state">
         <p class="mono-label">NO MATCHING FONTS</p>
-        <p class="muted-note">Try clearing a source or licence filter, or searching a broader family name.</p>
+        <p class="muted-note">Try clearing a region, source, or licence filter, or searching a broader family name.</p>
         <button type="button" class="btn btn-sm" data-clear-filters>Reset all filters</button>
       </div>
     `;
@@ -115,7 +117,7 @@ function renderCatalogCards(): void {
 
   const slice = matched.slice(0, visibleLimit);
   resultsEl.innerHTML = slice
-    .map((f) => renderFontCard(f, filters, shortlist.has(f.slug), pairing))
+    .map((f) => renderFontCard(f, filters, shortlist.has(f.slug), lab))
     .join("");
 
   if (matched.length > visibleLimit) {
@@ -173,9 +175,10 @@ function renderFooter(): string {
     <footer class="site-footer">
       <div class="container footer-inner">
         <div class="mono-label">
-          TYPE INDEX · fonts.laudebugs.me · ${FONTS.length} typefaces · Self-hosted Vercel Geist (SIL OFL 1.1) + Fontshare + Fontsource + Awwwards + laudebugs/uses
+          TYPE INDEX · fonts.laudebugs.me · ${FONTS.length} typefaces · Self-hosted Vercel Geist (SIL OFL 1.1) + Open-Source Foundries + Fontshare + Awwwards + laudebugs/uses
         </div>
         <div class="footer-links mono-label">
+          <a href="/lab" data-nav-lab>Pairing Lab</a>
           <a href="https://github.com/laudebugs/fonts" target="_blank" rel="noopener noreferrer">GitHub Repo ↗</a>
           <a href="https://github.com/laudebugs/uses" target="_blank" rel="noopener noreferrer">laudebugs/uses ↗</a>
           <a href="https://vercel.com/font?type=pixel" target="_blank" rel="noopener noreferrer">Geist Pixel ↗</a>
@@ -187,21 +190,33 @@ function renderFooter(): string {
 
 function render(): void {
   const detailFont = route.page === "font" && route.slug ? FONTS_BY_SLUG.get(route.slug) : undefined;
-  const isDetail = Boolean(detailFont);
+  const activePage: "index" | "font" | "lab" = detailFont ? "font" : route.page === "lab" ? "lab" : "index";
 
   document.title = detailFont
-    ? `${detailFont.name} — Type Index (fonts.laudebugs.me)`
-    : "Type Index — fonts.laudebugs.me";
+    ? `${detailFont.name} — Fonts to use in projects`
+    : activePage === "lab"
+      ? "Pairing Lab — fonts.laudebugs.me"
+      : "Fonts to use in projects — fonts.laudebugs.me";
 
   const headerHtml = renderHeader({
     totalFonts: FONTS.length,
     variableCount: VARIABLE_COUNT,
     shortlistCount: shortlist.size,
-    pairingOpen: pairing.open,
+    activePage,
     shortlistActive: filters.shortlistOnly,
     themePref,
-    isDetailPage: isDetail,
   });
+
+  if (activePage === "lab") {
+    appRoot.innerHTML = `
+      ${headerHtml}
+      <main class="container main-content">
+        ${renderLabView(lab, FONTS, FONTS_BY_SLUG)}
+      </main>
+      ${renderFooter()}
+    `;
+    return;
+  }
 
   if (detailFont) {
     const studio = getOrCreateStudio(detailFont);
@@ -219,7 +234,6 @@ function render(): void {
   appRoot.innerHTML = `
     ${headerHtml}
     <main class="container main-content">
-      ${renderPairingLabDrawer(pairing, FONTS_BY_SLUG)}
       ${renderIndexShell(filters, matched.length, FONTS.length, mobileFiltersOpen)}
     </main>
     ${renderFooter()}
@@ -230,7 +244,7 @@ function render(): void {
 // ---- EVENT DELEGATION ----
 appRoot.addEventListener("click", (event) => {
   const target = (event.target as HTMLElement).closest<HTMLElement>(
-    "[data-nav-home],[data-nav-font],[data-cycle-theme],[data-toggle-pairing],[data-toggle-shortlist-filter],[data-toggle-mobile-filters],[data-cat],[data-src],[data-lic],[data-toggle-var],[data-toggle-live],[data-sample-preset],[data-view],[data-sort],[data-clear-filters],[data-load-more],[data-toggle-star],[data-set-heading],[data-set-body],[data-card-elsh],[data-pair-swap],[data-pair-copy],[data-quick-pair],[data-jump-install],[data-detail-preset],[data-stage-surface],[data-inst-apply],[data-copy-live-css],[data-reset-studio],[data-static-weight],[data-st-case],[data-st-align],[data-st-smooth],[data-ot-toggle],[data-detail-tab],[data-wf-load],[data-gset],[data-glyph],[data-dpair-partner],[data-dpair-swap],[data-dpair-copy],[data-inst-tab],[data-copy-install]"
+    "[data-nav-home],[data-nav-lab],[data-nav-font],[data-cycle-theme],[data-toggle-shortlist-filter],[data-toggle-mobile-filters],[data-cat],[data-src],[data-region],[data-lic],[data-toggle-var],[data-toggle-live],[data-sample-preset],[data-view],[data-sort],[data-clear-filters],[data-load-more],[data-toggle-star],[data-set-heading],[data-set-body],[data-card-elsh],[data-jump-install],[data-detail-preset],[data-stage-surface],[data-inst-apply],[data-copy-live-css],[data-reset-studio],[data-static-weight],[data-st-case],[data-st-align],[data-st-smooth],[data-ot-toggle],[data-detail-tab],[data-wf-load],[data-gset],[data-glyph],[data-dpair-partner],[data-dpair-swap],[data-dpair-copy],[data-inst-tab],[data-copy-install],[data-clear-local-font],[data-lab-swap],[data-lab-copy-css],[data-lab-layout],[data-lab-surface],[data-lab-target],[data-lab-vibe],[data-lab-cat],[data-lab-region],[data-lab-lic],[data-lab-clear-filters],[data-lab-apply-pair],[data-lab-pick-font]"
   );
   if (!target) return;
 
@@ -239,39 +253,35 @@ appRoot.addEventListener("click", (event) => {
     navigateTo("/");
     return;
   }
-
+  if (target.hasAttribute("data-nav-lab")) {
+    event.preventDefault();
+    navigateTo("/lab");
+    return;
+  }
   if (target.dataset.navFont) {
     event.preventDefault();
     navigateTo(`/font/${target.dataset.navFont}`);
     return;
   }
-
   if (target.hasAttribute("data-cycle-theme")) {
     themePref = cycleThemePref(themePref);
     applyThemePref(themePref);
     render();
     return;
   }
-
-  if (target.hasAttribute("data-toggle-pairing")) {
-    if (route.page === "font") {
-      pairing.open = true;
+  if (target.hasAttribute("data-toggle-shortlist-filter")) {
+    filters.shortlistOnly = !filters.shortlistOnly;
+    visibleLimit = PAGE_CHUNK;
+    if (route.page !== "index") {
       navigateTo("/");
       return;
     }
-    pairing.open = !pairing.open;
     render();
     return;
   }
 
-  if (target.hasAttribute("data-toggle-shortlist-filter")) {
-    filters.shortlistOnly = !filters.shortlistOnly;
-    visibleLimit = PAGE_CHUNK;
-    if (route.page === "font") {
-      navigateTo("/");
-      return;
-    }
-    render();
+  // Handle /lab page actions
+  if (route.page === "lab" && handleLabClick(target, lab, FONTS_BY_SLUG, render)) {
     return;
   }
 
@@ -280,42 +290,42 @@ appRoot.addEventListener("click", (event) => {
     render();
     return;
   }
-
   if (target.dataset.cat) {
     filters.categories = toggleMultiFilter(filters.categories, target.dataset.cat as FontCategory | "all");
     visibleLimit = PAGE_CHUNK;
     render();
     return;
   }
-
   if (target.dataset.src) {
     filters.sources = toggleMultiFilter(filters.sources, target.dataset.src as FontSource | "all");
     visibleLimit = PAGE_CHUNK;
     render();
     return;
   }
-
+  if (target.dataset.region) {
+    filters.regions = toggleMultiFilter(filters.regions, target.dataset.region as FontRegion | "all");
+    visibleLimit = PAGE_CHUNK;
+    render();
+    return;
+  }
   if (target.dataset.lic) {
     filters.licenses = toggleMultiFilter(filters.licenses, target.dataset.lic as LicenseFilterValue | "all");
     visibleLimit = PAGE_CHUNK;
     render();
     return;
   }
-
   if (target.hasAttribute("data-toggle-var")) {
     filters.variableOnly = !filters.variableOnly;
     visibleLimit = PAGE_CHUNK;
     render();
     return;
   }
-
   if (target.hasAttribute("data-toggle-live")) {
     filters.liveOnly = !filters.liveOnly;
     visibleLimit = PAGE_CHUNK;
     render();
     return;
   }
-
   if (target.dataset.samplePreset) {
     const p = SAMPLE_PRESETS.find((x) => x.id === target.dataset.samplePreset);
     if (p) {
@@ -326,33 +336,28 @@ appRoot.addEventListener("click", (event) => {
     }
     return;
   }
-
   if (target.dataset.view) {
     filters.viewMode = target.dataset.view === "list" ? "list" : "grid";
     render();
     return;
   }
-
   if (target.dataset.sort) {
     filters.sort = target.dataset.sort as "featured" | "az" | "axes";
     visibleLimit = PAGE_CHUNK;
     render();
     return;
   }
-
   if (target.hasAttribute("data-clear-filters")) {
     Object.assign(filters, createInitialFilters());
     visibleLimit = PAGE_CHUNK;
     render();
     return;
   }
-
   if (target.hasAttribute("data-load-more")) {
     visibleLimit += PAGE_CHUNK;
     renderCatalogCards();
     return;
   }
-
   if (target.dataset.toggleStar) {
     const slug = target.dataset.toggleStar;
     if (shortlist.has(slug)) {
@@ -366,23 +371,18 @@ appRoot.addEventListener("click", (event) => {
     render();
     return;
   }
-
   if (target.dataset.setHeading) {
-    pairing.headingSlug = target.dataset.setHeading;
-    pairing.open = true;
-    showToast(`Heading set to ${FONTS_BY_SLUG.get(pairing.headingSlug)?.name || pairing.headingSlug}`);
-    render();
+    lab.headingSlug = target.dataset.setHeading;
+    showToast(`Heading set to ${FONTS_BY_SLUG.get(lab.headingSlug)?.name || lab.headingSlug} — opening /lab`);
+    navigateTo("/lab");
     return;
   }
-
   if (target.dataset.setBody) {
-    pairing.bodySlug = target.dataset.setBody;
-    pairing.open = true;
-    showToast(`Body set to ${FONTS_BY_SLUG.get(pairing.bodySlug)?.name || pairing.bodySlug}`);
-    render();
+    lab.bodySlug = target.dataset.setBody;
+    showToast(`Body set to ${FONTS_BY_SLUG.get(lab.bodySlug)?.name || lab.bodySlug} — opening /lab`);
+    navigateTo("/lab");
     return;
   }
-
   if (target.dataset.cardElsh) {
     const slug = target.dataset.cardElsh;
     const val = Number(target.dataset.elshVal);
@@ -393,44 +393,22 @@ appRoot.addEventListener("click", (event) => {
     return;
   }
 
-  if (target.hasAttribute("data-pair-swap")) {
-    const prevH = pairing.headingSlug;
-    pairing.headingSlug = pairing.bodySlug;
-    pairing.bodySlug = prevH;
-    render();
-    return;
-  }
-
-  if (target.hasAttribute("data-pair-copy")) {
-    const h = FONTS_BY_SLUG.get(pairing.headingSlug);
-    const b = FONTS_BY_SLUG.get(pairing.bodySlug);
-    const snippet = `--font-display: "${h?.cssFamily || "Geist Pixel"}", sans-serif;\n--font-body: "${b?.cssFamily || "Geist"}", sans-serif;`;
-    void copyToClipboard(snippet, "Pairing CSS copied");
-    return;
-  }
-
-  if (target.dataset.quickPair) {
-    const [h, b] = target.dataset.quickPair.split(":");
-    if (h && b) {
-      pairing.headingSlug = h;
-      pairing.bodySlug = b;
-      render();
-    }
-    return;
-  }
-
   // ---- SINGLE FONT PAGE ACTIONS ----
   const font = route.slug ? FONTS_BY_SLUG.get(route.slug) : undefined;
   if (!font) return;
   const studio = getOrCreateStudio(font);
 
+  if (target.hasAttribute("data-clear-local-font")) {
+    studio.localFont = null;
+    render();
+    return;
+  }
   if (target.hasAttribute("data-jump-install")) {
     studio.tabs.activeTab = "install";
     render();
     document.getElementById("install-section")?.scrollIntoView({ behavior: "smooth" });
     return;
   }
-
   if (target.dataset.detailPreset) {
     const key = target.dataset.detailPreset;
     const p = DETAIL_PRESETS[key];
@@ -441,19 +419,16 @@ appRoot.addEventListener("click", (event) => {
     }
     return;
   }
-
   if (target.dataset.stageSurface) {
     studio.surface = target.dataset.stageSurface as StudioState["surface"];
     render();
     return;
   }
-
   if (target.dataset.instApply) {
     const inst = getInstancePresets(font)[Number(target.dataset.instApply)];
     if (inst) {
-      if (inst.axes) {
-        Object.assign(studio.axisValues, inst.axes);
-      } else {
+      if (inst.axes) Object.assign(studio.axisValues, inst.axes);
+      else {
         studio.staticWeight = inst.weight;
         studio.staticItalic = inst.italic;
       }
@@ -461,56 +436,48 @@ appRoot.addEventListener("click", (event) => {
     }
     return;
   }
-
   if (target.hasAttribute("data-copy-live-css")) {
     const { fullCss } = buildLiveCssString(font, studio);
     void copyToClipboard(fullCss, "Live CSS copied");
     return;
   }
-
   if (target.hasAttribute("data-reset-studio")) {
-    activeStudio = { slug: font.slug, state: createStudioState(font) };
+    const prevLocal = studio.localFont;
+    activeStudio = { slug: font.slug, state: { ...createStudioState(font), localFont: prevLocal } };
     render();
     return;
   }
-
   if (target.dataset.staticWeight) {
     studio.staticWeight = Number(target.dataset.staticWeight);
     render();
     return;
   }
-
   if (target.dataset.stCase) {
     studio.textCase = target.dataset.stCase as StudioState["textCase"];
     render();
     return;
   }
-
   if (target.dataset.stAlign) {
     studio.align = target.dataset.stAlign as StudioState["align"];
     render();
     return;
   }
-
   if (target.dataset.stSmooth) {
     studio.smooth = target.dataset.stSmooth as StudioState["smooth"];
     render();
     return;
   }
-
   if (target.dataset.otToggle) {
     const tag = target.dataset.otToggle;
     studio.openType[tag] = !studio.openType[tag];
     render();
     return;
   }
-
   if (target.dataset.detailTab) {
     studio.tabs.activeTab = target.dataset.detailTab as StudioState["tabs"]["activeTab"];
     render();
     return;
   }
-
   if (target.dataset.wfLoad) {
     const idx = Number(target.dataset.wfLoad);
     const elshAxis = font.axes.find((a) => a.tag === "ELSH");
@@ -531,66 +498,79 @@ appRoot.addEventListener("click", (event) => {
     window.scrollTo({ top: 0, behavior: "smooth" });
     return;
   }
-
   if (target.dataset.gset) {
     studio.tabs.glyphSet = target.dataset.gset;
     studio.tabs.activeGlyph = "";
     render();
     return;
   }
-
   if (target.dataset.glyph) {
     studio.tabs.activeGlyph = target.dataset.glyph;
     render();
     return;
   }
-
   if (target.dataset.dpairPartner) {
     studio.tabs.pairPartnerSlug = target.dataset.dpairPartner;
     render();
     return;
   }
-
   if (target.hasAttribute("data-dpair-swap")) {
     studio.tabs.pairSwapped = !studio.tabs.pairSwapped;
     render();
     return;
   }
-
   if (target.dataset.dpairCopy) {
     void copyToClipboard(target.dataset.dpairCopy, "Pairing CSS copied");
     return;
   }
-
   if (target.dataset.instTab) {
     studio.tabs.installTabId = target.dataset.instTab;
     render();
     return;
   }
-
   if (target.hasAttribute("data-copy-install")) {
     const code = document.getElementById("install-code-block")?.textContent || "";
     void copyToClipboard(code, "Install snippet copied");
   }
 });
 
-// ---- LIVE SLIDERS & TEXT INPUTS (SILKY IN-PLACE UPDATES) ----
+// ---- LOCAL FONT FILE PICKER (FOR EXTERNAL FONTS) ----
+appRoot.addEventListener("change", async (event) => {
+  const input = event.target as HTMLInputElement;
+  if (!input.hasAttribute("data-local-font-input")) return;
+  const file = input.files?.[0];
+  const font = route.slug ? FONTS_BY_SLUG.get(route.slug) : undefined;
+  if (!file || !font) return;
+  try {
+    const loaded = await loadLocalFontFile(file, font.slug);
+    const studio = getOrCreateStudio(font);
+    studio.localFont = loaded;
+    for (const ax of loaded.axes) studio.axisValues[ax.tag] = ax.def;
+    showToast(`Loaded ${loaded.fileName}${loaded.axes.length ? ` (${loaded.axes.length} variable axes detected)` : ""}`);
+    render();
+  } catch {
+    showToast("Could not parse font file — try a .woff2, .ttf, or .otf");
+  }
+});
+
+// ---- LIVE SLIDERS & TEXT INPUTS ----
 appRoot.addEventListener("input", (event) => {
   const el = event.target as HTMLElement;
 
+  if (route.page === "lab" && handleLabInput(el, appRoot, lab, render)) {
+    return;
+  }
   if (el.id === "idx-search") {
     filters.query = (el as HTMLInputElement).value;
     visibleLimit = PAGE_CHUNK;
     renderCatalogCards();
     return;
   }
-
   if (el.id === "idx-sample") {
     filters.sampleText = (el as HTMLInputElement).value || "Type anything…";
     syncIndexSpecimensInPlace();
     return;
   }
-
   if (el.id === "idx-size") {
     filters.size = Number((el as HTMLInputElement).value);
     const out = document.getElementById("idx-size-val");
@@ -598,7 +578,6 @@ appRoot.addEventListener("input", (event) => {
     syncIndexSpecimensInPlace();
     return;
   }
-
   if (el.id === "idx-weight") {
     filters.weight = Number((el as HTMLInputElement).value);
     const out = document.getElementById("idx-weight-val");
@@ -606,7 +585,6 @@ appRoot.addEventListener("input", (event) => {
     syncIndexSpecimensInPlace();
     return;
   }
-
   if (el.id === "idx-track") {
     filters.tracking = Number((el as HTMLInputElement).value) / 100;
     const out = document.getElementById("idx-track-val");
@@ -615,25 +593,6 @@ appRoot.addEventListener("input", (event) => {
     return;
   }
 
-  if (el.hasAttribute("data-pair-hsize")) {
-    pairing.headingSize = Number((el as HTMLInputElement).value);
-    const h = appRoot.querySelector<HTMLElement>(".pairing-heading");
-    if (h) h.style.fontSize = `${pairing.headingSize}px`;
-    const readout = el.parentElement?.querySelector(".tabular");
-    if (readout) readout.textContent = `${pairing.headingSize}px`;
-    return;
-  }
-
-  if (el.hasAttribute("data-pair-bsize")) {
-    pairing.bodySize = Number((el as HTMLInputElement).value);
-    const b = appRoot.querySelector<HTMLElement>(".pairing-body");
-    if (b) b.style.fontSize = `${pairing.bodySize}px`;
-    const readout = el.parentElement?.querySelector(".tabular");
-    if (readout) readout.textContent = `${pairing.bodySize}px`;
-    return;
-  }
-
-  // ---- SINGLE FONT PAGE LIVE INPUTS ----
   const font = route.slug ? FONTS_BY_SLUG.get(route.slug) : undefined;
   if (!font) return;
   const studio = getOrCreateStudio(font);
@@ -642,19 +601,17 @@ appRoot.addEventListener("input", (event) => {
     studio.sampleText = el.textContent || "";
     return;
   }
-
   if (el.dataset.axisInput) {
     const tag = el.dataset.axisInput;
     const v = Number((el as HTMLInputElement).value);
     studio.axisValues[tag] = v;
-    const ax = font.axes.find((a) => a.tag === tag);
+    const ax = getEffectiveAxes(font, studio).find((a) => a.tag === tag);
     const stopMatch = ax?.stops?.find((s) => Math.abs(s.value - v) <= 2);
     const out = document.getElementById(`axis-val-${tag}`);
     if (out) out.textContent = stopMatch ? `${stopMatch.label} (${v})` : `${v}${ax?.unit || ""}`;
     syncDetailStageInPlace(font, studio);
     return;
   }
-
   if (el.hasAttribute("data-st-size")) {
     studio.size = Number((el as HTMLInputElement).value);
     const out = document.getElementById("st-size-val");
@@ -662,7 +619,6 @@ appRoot.addEventListener("input", (event) => {
     syncDetailStageInPlace(font, studio);
     return;
   }
-
   if (el.hasAttribute("data-st-lh")) {
     studio.lineHeight = Number((el as HTMLInputElement).value) / 100;
     const out = document.getElementById("st-lh-val");
@@ -670,7 +626,6 @@ appRoot.addEventListener("input", (event) => {
     syncDetailStageInPlace(font, studio);
     return;
   }
-
   if (el.hasAttribute("data-st-track")) {
     studio.tracking = Number((el as HTMLInputElement).value) / 100;
     const out = document.getElementById("st-track-val");
@@ -678,7 +633,6 @@ appRoot.addEventListener("input", (event) => {
     syncDetailStageInPlace(font, studio);
     return;
   }
-
   if (el.hasAttribute("data-st-word")) {
     studio.wordSpacing = Number((el as HTMLInputElement).value) / 100;
     const out = document.getElementById("st-word-val");
@@ -686,7 +640,6 @@ appRoot.addEventListener("input", (event) => {
     syncDetailStageInPlace(font, studio);
     return;
   }
-
   if (el.hasAttribute("data-st-stroke")) {
     studio.stroke = Number((el as HTMLInputElement).value);
     const out = document.getElementById("st-stroke-val");
@@ -694,7 +647,6 @@ appRoot.addEventListener("input", (event) => {
     syncDetailStageInPlace(font, studio);
     return;
   }
-
   if (el.hasAttribute("data-static-italic")) {
     studio.staticItalic = (el as HTMLInputElement).checked;
     syncDetailStageInPlace(font, studio);
@@ -718,7 +670,6 @@ appRoot.addEventListener("mouseover", (event) => {
   if (cssEl) cssEl.textContent = `\\${hex}`;
 });
 
-// Browser navigation & OS theme sync
 window.addEventListener("popstate", () => {
   route = parseRoute(window.location.pathname);
   render();
@@ -728,7 +679,6 @@ window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () 
   if (themePref === "system") applyThemePref("system");
 });
 
-// Keyboard shortcut: "/" focuses search on index
 window.addEventListener("keydown", (event) => {
   if (event.key === "/" && route.page === "index") {
     const active = document.activeElement;
@@ -739,9 +689,6 @@ window.addEventListener("keydown", (event) => {
     document.getElementById("idx-search")?.focus();
   }
 });
-
-// Silence unused import warning when esc is available for future expansion
-void esc;
 
 applyThemePref(themePref);
 render();

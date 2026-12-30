@@ -1,9 +1,18 @@
 export type FontCategory = "pixel" | "sans" | "serif" | "display" | "mono" | "script";
 export type FontSource = "vercel" | "uses" | "scaffold" | "fontshare" | "awwwards";
+export type FontRegion =
+  | "Africa"
+  | "Europe"
+  | "Asia"
+  | "Middle East"
+  | "North America"
+  | "Latin America"
+  | "Global";
 export type FontLicense =
   | "OFL-1.1"
   | "Apache-2.0"
   | "MIT"
+  | "CC0-1.0"
   | "ITF-FFL"
   | "Personal-Free"
   | "Commercial"
@@ -39,6 +48,8 @@ export interface FontEntry {
   cssFamily: string;
   designer: string;
   category: FontCategory;
+  region: FontRegion;
+  country: string;
   sources: FontSource[];
   license: FontLicense;
   licenseTag: string;
@@ -72,6 +83,7 @@ export interface FilterState {
   weight: number;
   categories: FontCategory[];
   sources: FontSource[];
+  regions: FontRegion[];
   licenses: LicenseFilterValue[];
   variableOnly: boolean;
   liveOnly: boolean;

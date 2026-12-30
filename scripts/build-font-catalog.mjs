@@ -9,6 +9,7 @@
  */
 import fs from "node:fs";
 import path from "node:path";
+import { inferOrigin, KNOWN_AXES, REPORT_FONTS } from "./report-fonts-data.mjs";
 
 const SCRATCH = process.env.SCRATCH_DIR || "/Users/laudebugs/.gemini/antigravity/brain/f0b027e0-8e37-4b2e-8a75-a65c65a72727/scratch";
 const OUT_FILE = path.resolve("app/src/data/fonts.json");
@@ -49,101 +50,7 @@ for (const f of fontsourceRaw) {
   if (nk.length >= 4 && !fsByNorm.has(nk)) fsByNorm.set(nk, f);
 }
 
-// Known multi-axis variable metadata for flagship variable fonts
-const KNOWN_AXES = {
-  "geist": [
-    { tag: "wght", name: "Weight", min: 100, max: 900, def: 400, step: 1 }
-  ],
-  "geist-mono": [
-    { tag: "wght", name: "Weight", min: 100, max: 900, def: 400, step: 1 }
-  ],
-  "geist-pixel": [
-    {
-      tag: "ELSH",
-      name: "Element Shape",
-      min: 0,
-      max: 100,
-      def: 1,
-      step: 1,
-      stops: [
-        { label: "Square", value: 1 },
-        { label: "Circle", value: 20 },
-        { label: "Grid", value: 40 },
-        { label: "Triangle", value: 60 },
-        { label: "Line", value: 80 }
-      ]
-    }
-  ],
-  "geist-serif": [
-    {
-      tag: "ELSH",
-      name: "Element Shape",
-      min: 0,
-      max: 100,
-      def: 0,
-      step: 1,
-      stops: [
-        { label: "Regular", value: 0 },
-        { label: "Square", value: 25 },
-        { label: "Triangle", value: 50 },
-        { label: "Heart", value: 100 }
-      ]
-    }
-  ],
-  "inter": [
-    { tag: "wght", name: "Weight", min: 100, max: 900, def: 400, step: 1 },
-    { tag: "opsz", name: "Optical Size", min: 14, max: 32, def: 24, step: 1, unit: "pt" }
-  ],
-  "roboto-flex": [
-    { tag: "wght", name: "Weight", min: 100, max: 1000, def: 400, step: 1 },
-    { tag: "wdth", name: "Width", min: 25, max: 151, def: 100, step: 1, unit: "%" },
-    { tag: "GRAD", name: "Grade / Thickness", min: -200, max: 150, def: 0, step: 1 },
-    { tag: "opsz", name: "Optical Size", min: 8, max: 144, def: 48, step: 1, unit: "pt" },
-    { tag: "slnt", name: "Slant", min: -10, max: 0, def: 0, step: 0.5, unit: "°" }
-  ],
-  "fraunces": [
-    { tag: "wght", name: "Weight", min: 100, max: 900, def: 400, step: 1 },
-    { tag: "opsz", name: "Optical Size", min: 9, max: 144, def: 48, step: 1, unit: "pt" },
-    { tag: "SOFT", name: "Softness", min: 0, max: 100, def: 0, step: 1 },
-    { tag: "WONK", name: "Wonky", min: 0, max: 1, def: 1, step: 1 }
-  ],
-  "recursive": [
-    { tag: "wght", name: "Weight", min: 300, max: 1000, def: 400, step: 1 },
-    { tag: "CASL", name: "Casual", min: 0, max: 1, def: 0, step: 0.01 },
-    { tag: "MONO", name: "Monospace", min: 0, max: 1, def: 1, step: 0.01 },
-    { tag: "slnt", name: "Slant", min: -15, max: 0, def: 0, step: 0.5, unit: "°" },
-    { tag: "CRSV", name: "Cursive", min: 0, max: 1, def: 0.5, step: 0.5 }
-  ],
-  "bricolage-grotesque": [
-    { tag: "wght", name: "Weight", min: 200, max: 800, def: 400, step: 1 },
-    { tag: "wdth", name: "Width", min: 75, max: 100, def: 100, step: 1, unit: "%" },
-    { tag: "opsz", name: "Optical Size", min: 12, max: 96, def: 48, step: 1, unit: "pt" }
-  ],
-  "newsreader": [
-    { tag: "wght", name: "Weight", min: 200, max: 800, def: 400, step: 1 },
-    { tag: "opsz", name: "Optical Size", min: 6, max: 72, def: 36, step: 1, unit: "pt" }
-  ],
-  "dm-sans": [
-    { tag: "wght", name: "Weight", min: 100, max: 1000, def: 400, step: 1 },
-    { tag: "opsz", name: "Optical Size", min: 9, max: 40, def: 24, step: 1, unit: "pt" }
-  ],
-  "archivo": [
-    { tag: "wght", name: "Weight", min: 100, max: 900, def: 400, step: 1 },
-    { tag: "wdth", name: "Width", min: 62, max: 125, def: 100, step: 1, unit: "%" }
-  ],
-  "anybody": [
-    { tag: "wght", name: "Weight", min: 100, max: 900, def: 500, step: 1 },
-    { tag: "wdth", name: "Width", min: 50, max: 150, def: 100, step: 1, unit: "%" }
-  ],
-  "inconsolata": [
-    { tag: "wght", name: "Weight", min: 200, max: 900, def: 400, step: 1 },
-    { tag: "wdth", name: "Width", min: 50, max: 200, def: 100, step: 1, unit: "%" }
-  ],
-  "doto": [
-    { tag: "wght", name: "Weight", min: 100, max: 900, def: 600, step: 1 },
-    { tag: "ROND", name: "Roundness", min: 0, max: 100, def: 50, step: 1 }
-  ]
-};
+// Known multi-axis variable metadata imported from ./report-fonts-data.mjs
 
 function mapCategory(raw, name = "") {
   const n = name.toLowerCase();
@@ -179,6 +86,9 @@ function upsertFont(entry) {
   const mergedSources = Array.from(new Set([...(existing.sources || []), ...(entry.sources || [])]));
   const mergedTags = Array.from(new Set([...(existing.tags || []), ...(entry.tags || [])]));
   const keepNewProvider = (providerRank[entry.provider] || 0) > (providerRank[existing.provider] || 0);
+  const nextProvider = keepNewProvider ? entry.provider : existing.provider;
+  const nextVariable = keepNewProvider ? Boolean(entry.variable) : Boolean(existing.variable || (nextProvider !== "google" && entry.variable));
+  const nextAxes = keepNewProvider ? (entry.axes || []) : (existing.axes?.length ? existing.axes : (nextVariable ? entry.axes || [] : []));
 
   bySlug.set(slug, {
     ...existing,
@@ -187,14 +97,16 @@ function upsertFont(entry) {
       cssFamily: entry.cssFamily,
       license: entry.license,
       licenseNote: entry.licenseNote,
-      variable: entry.variable || existing.variable,
-      axes: entry.axes?.length ? entry.axes : existing.axes,
+      variable: nextVariable,
+      axes: nextAxes,
       weights: entry.weights?.length ? entry.weights : existing.weights,
       hasItalic: entry.hasItalic || existing.hasItalic,
       selfHostedFiles: entry.selfHostedFiles || existing.selfHostedFiles
     } : {}),
     sources: mergedSources,
     tags: mergedTags,
+    region: existing.region || entry.region,
+    country: existing.country || entry.country,
     fontsourceId: existing.fontsourceId || entry.fontsourceId,
     googleFamily: existing.googleFamily || entry.googleFamily,
     fontshareSlug: existing.fontshareSlug || entry.fontshareSlug,
@@ -578,7 +490,7 @@ for (const f of fontshareRaw) {
   const isOfl = f.license_type === "sil_ofl";
   const styles = f.styles || [];
   const weights = Array.from(new Set(
-    styles.map((s) => s.weight?.weight || s.weight?.number).filter((w) => w >= 100 && w <= 950)
+    styles.map((s) => s.weight?.weight || s.weight?.number).filter((w) => w >= 50 && w <= 950)
   )).sort((a, b) => a - b);
   if (!weights.length) weights.push(400);
   const isVar = styles.some((s) => s.is_variable);
@@ -620,6 +532,7 @@ const LICENSE_TAG_MAP = {
   "OFL-1.1": "SIL OFL 1.1",
   "Apache-2.0": "Apache 2.0",
   "MIT": "MIT License",
+  "CC0-1.0": "CC0 1.0 Public Domain",
   "ITF-FFL": "ITF Free Font License",
   "Personal-Free": "Free for Personal Use",
   "Commercial": "Commercial License",
@@ -756,12 +669,58 @@ for (const a of awwwardsRaw) {
   });
 }
 
+// ---- 6. GLOBAL OPEN-SOURCE FONTS REPORT (90+ REGIONAL & INDEPENDENT FOUNDRY RELEASES) ----
+let reportLiveMatched = 0;
+for (const r of REPORT_FONTS) {
+  const slug = slugify(r.name);
+  const fsHit = fsByExact.get(exactKey(r.name)) || fsByExact.get(exactKey(slug));
+  const isGoogle = fsHit?.type === "google";
+  const provider = fsHit ? (isGoogle ? "google" : "fontsource") : "external";
+  if (fsHit) reportLiveMatched++;
+  const weights = fsHit?.weights?.length ? fsHit.weights : [400];
+  const isVar = Boolean(KNOWN_AXES[slug] || fsHit?.variable);
+  const axes = KNOWN_AXES[slug] || (isVar ? defaultWeightAxis(weights) : []);
+  const lic = r.license || (fsHit?.license === "Apache-2.0" ? "Apache-2.0" : fsHit?.license === "MIT" ? "MIT" : "OFL-1.1");
+
+  upsertFont({
+    slug,
+    name: r.name,
+    cssFamily: fsHit?.family || r.name,
+    designer: r.designer,
+    category: r.category || mapCategory(fsHit?.category, r.name),
+    sources: ["scaffold"],
+    region: r.region,
+    country: r.country,
+    license: lic,
+    licenseNote:
+      lic === "CC0-1.0"
+        ? "CC0 1.0 Public Domain dedication. Unrestricted commercial use, self-hosting, and modification with no attribution required."
+        : "SIL Open Font License 1.1. Free for commercial use, self-hosting, subsetting, and public repos (cannot sell font files alone).",
+    variable: isVar,
+    axes,
+    weights,
+    hasItalic: fsHit?.styles?.includes("italic") ?? false,
+    openType: ["liga", "kern"],
+    provider,
+    fontsourceId: fsHit?.id,
+    googleFamily: isGoogle ? fsHit.family : undefined,
+    githubRepo: r.githubRepo,
+    homebrewCask: r.homebrewCask,
+    foundryUrl: r.foundryUrl,
+    tags: ["open-source-report", slugify(r.region), slugify(r.country), isVar ? "variable" : "static"],
+    description: r.desc,
+    featuredRank: fsHit ? 28 : 70
+  });
+}
+
 const catalog = Array.from(bySlug.values())
   .map((f) => {
+    const origin = inferOrigin(f);
     const licenseTag = LICENSE_TAG_MAP[f.license] || "Check License";
     const licSlugTag = `license:${String(f.license).toLowerCase()}`;
-    const tags = Array.from(new Set([licSlugTag, ...(f.tags || [])]));
-    return { ...f, licenseTag, tags };
+    const regTag = `region:${slugify(origin.region)}`;
+    const tags = Array.from(new Set([licSlugTag, regTag, ...(f.tags || [])]));
+    return { ...f, region: origin.region, country: origin.country, licenseTag, tags };
   })
   .sort((a, b) => {
     const rankDiff = (a.featuredRank ?? 9999) - (b.featuredRank ?? 9999);
@@ -776,14 +735,18 @@ fs.writeFileSync(OUT_FILE, JSON.stringify(catalog, null, 2) + "\n", "utf8");
 const bySource = {};
 const byProvider = {};
 const byLicense = {};
+const byRegion = {};
 for (const f of catalog) {
   for (const s of f.sources) bySource[s] = (bySource[s] || 0) + 1;
   byProvider[f.provider] = (byProvider[f.provider] || 0) + 1;
   byLicense[f.license] = (byLicense[f.license] || 0) + 1;
+  byRegion[f.region] = (byRegion[f.region] || 0) + 1;
 }
 console.log(`Wrote ${catalog.length} unique fonts to ${OUT_FILE}`);
 console.log("By source:", bySource);
 console.log("By provider:", byProvider);
 console.log("By license:", byLicense);
+console.log("By region:", byRegion);
 console.log("Variable fonts:", catalog.filter((f) => f.variable).length);
 console.log("Awwwards matched to live webfont:", awwwardsLiveMatched);
+console.log("Report fonts matched to live webfont:", reportLiveMatched, "of", REPORT_FONTS.length);

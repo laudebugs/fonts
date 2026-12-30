@@ -1,8 +1,8 @@
-import type { FilterState, FontCategory, FontEntry, FontSource, LicenseFilterValue } from "../types";
-import type { PairingState } from "../lib/state";
+import type { FilterState, FontCategory, FontEntry, FontRegion, FontSource, LicenseFilterValue } from "../types";
+import type { LabState } from "../lib/state";
 import { esc } from "../lib/dom";
-import { ensureFontLoaded, getSpecimenFontFamily, isLiveFont } from "../lib/font-loader";
-import { renderLicenseTag } from "../lib/licenses";
+import { getSpecimenFontFamily, isLiveFont } from "../lib/font-loader";
+import { renderLicenseTag, renderLicenseTooltipMarkup } from "../lib/licenses";
 export { filterFonts } from "../lib/filter";
 
 export const SAMPLE_PRESETS: { id: string; label: string; text: string }[] = [
@@ -26,101 +26,40 @@ const SOURCES: { id: FontSource | "all"; label: string }[] = [
   { id: "all", label: "All Sources" },
   { id: "vercel", label: "Vercel Geist" },
   { id: "uses", label: "My Uses" },
-  { id: "scaffold", label: "Scaffold OFL" },
+  { id: "scaffold", label: "Open-Source & Scaffold" },
   { id: "fontshare", label: "Fontshare" },
   { id: "awwwards", label: "Awwwards" },
+];
+
+const REGIONS: (FontRegion | "all")[] = [
+  "all",
+  "Africa",
+  "Europe",
+  "Asia",
+  "Middle East",
+  "North America",
+  "Latin America",
+  "Global",
 ];
 
 const SOURCE_LABELS: Record<FontSource, string> = {
   vercel: "Vercel Geist",
   uses: "My Uses",
-  scaffold: "Scaffold",
+  scaffold: "Open Source",
   fontshare: "Fontshare",
   awwwards: "Awwwards",
 };
 
 const LICENSE_OPTIONS: [LicenseFilterValue | "all", string][] = [
   ["all", "All Licences"],
-  ["open", "All Open (OFL / Apache / MIT)"],
+  ["open", "All Open (OFL / CC0 / Apache / MIT)"],
   ["OFL-1.1", "SIL OFL 1.1"],
+  ["CC0-1.0", "CC0 1.0 Public Domain"],
   ["ITF-FFL", "ITF Free Font License"],
   ["Personal-Free", "Free for Personal Use"],
   ["Commercial", "Commercial"],
   ["Check-License", "Check License"],
 ];
-
-export function renderPairingLabDrawer(
-  pairing: PairingState,
-  fontsBySlug: Map<string, FontEntry>
-): string {
-  if (!pairing.open) return "";
-  const heading = fontsBySlug.get(pairing.headingSlug);
-  const body = fontsBySlug.get(pairing.bodySlug);
-  if (heading) ensureFontLoaded(heading);
-  if (body) ensureFontLoaded(body);
-
-  const hFam = heading ? getSpecimenFontFamily(heading) : '"Geist Pixel", monospace';
-  const bFam = body ? getSpecimenFontFamily(body) : '"Geist", sans-serif';
-
-  return `
-    <section class="pairing-drawer" aria-label="Live Heading and Body Pairing Lab">
-      <div class="pairing-bar">
-        <div class="pairing-roles">
-          <span class="mono-label">HEADING:</span>
-          <a href="/font/${esc(heading?.slug || "geist-pixel")}" data-nav-font="${esc(heading?.slug || "geist-pixel")}" class="pair-chip">
-            ${esc(heading?.name || "Geist Pixel")}
-          </a>
-          <span class="mono-label">BODY:</span>
-          <a href="/font/${esc(body?.slug || "geist")}" data-nav-font="${esc(body?.slug || "geist")}" class="pair-chip">
-            ${esc(body?.name || "Geist")}
-          </a>
-        </div>
-        <div class="pairing-controls">
-          <button type="button" class="btn btn-xs" data-pair-swap>⇅ Swap</button>
-          <button type="button" class="btn btn-xs" data-pair-copy>Copy CSS</button>
-          <button type="button" class="btn btn-xs" data-toggle-pairing aria-label="Close Pairing Lab">✕</button>
-        </div>
-      </div>
-
-      <div class="pairing-stage">
-        <div class="pairing-canvas">
-          <div class="mono-label">LIVE EDITORIAL PREVIEW · CLICK ANY CARD'S "H" OR "B" BUTTON TO TEST A PAIR</div>
-          <h2
-            class="pairing-heading"
-            contenteditable="true"
-            spellcheck="false"
-            style="font-family: ${esc(hFam)}; font-size: ${pairing.headingSize}px;"
-          >Typefaces built for clarity, craft, and expressive variable motion.</h2>
-          <p
-            class="pairing-body"
-            contenteditable="true"
-            spellcheck="false"
-            style="font-family: ${esc(bFam)}; font-size: ${pairing.bodySize}px;"
-          >Click into either block to edit live copy. Compare optical rhythm between display and reading weights across Vercel Geist, Fontshare, Scaffold OFL, and your own uses collection before installing a single file.</p>
-        </div>
-        <div class="pairing-sliders">
-          <label class="slider-field">
-            <span class="slider-meta"><span>Heading Size</span><span class="mono tabular">${pairing.headingSize}px</span></span>
-            <input type="range" min="24" max="80" value="${pairing.headingSize}" data-pair-hsize class="studio-slider" />
-          </label>
-          <label class="slider-field">
-            <span class="slider-meta"><span>Body Size</span><span class="mono tabular">${pairing.bodySize}px</span></span>
-            <input type="range" min="14" max="28" value="${pairing.bodySize}" data-pair-bsize class="studio-slider" />
-          </label>
-          <div class="pairing-presets">
-            <span class="mono-label">QUICK PAIRS</span>
-            <div class="chip-row">
-              <button type="button" class="chip" data-quick-pair="geist-pixel:geist">Geist Pixel + Geist</button>
-              <button type="button" class="chip" data-quick-pair="fraunces:inter">Fraunces + Inter</button>
-              <button type="button" class="chip" data-quick-pair="clash-display:satoshi">Clash Display + Satoshi</button>
-              <button type="button" class="chip" data-quick-pair="bricolage-grotesque:newsreader">Bricolage + Newsreader</button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-  `;
-}
 
 export function renderIndexShell(
   filters: FilterState,
@@ -131,6 +70,7 @@ export function renderIndexShell(
   const activeFilterCount =
     filters.categories.length +
     filters.sources.length +
+    filters.regions.length +
     filters.licenses.length +
     (filters.variableOnly ? 1 : 0) +
     (filters.liveOnly ? 1 : 0);
@@ -138,10 +78,10 @@ export function renderIndexShell(
   return `
     <section class="hero-strip">
       <div class="hero-copy">
-        <p class="mono-label accent-text">CURATED SPECIMEN DIRECTORY · GOOGLE FONTS UTILITY × FONTSHARE EDITORIAL</p>
-        <h1 class="hero-title">Every font we ship, test, and collect — live in one studio.</h1>
+        <p class="mono-label accent-text">TYPE INDEX · ${totalAll} FONTS · LIVE VARIABLE STUDIO &amp; PAIRING LAB</p>
+        <h1 class="hero-title">Fonts to use in projects</h1>
         <p class="hero-desc">
-          Self-hosted <strong>Vercel Geist &amp; Geist Pixel</strong> (OFL 1.1), all <strong>Awwwards Free Fonts</strong>, <strong>100 Fontshare families</strong>, <strong>Scaffold OFL</strong>, and <strong>laudebugs/uses</strong> — click any card for full variable axis sliders, glyph loupe, and multi-source install guides.
+          Browse open-licensed and independent typefaces by style, region, and licence — including self-hosted <strong>Vercel Geist &amp; Geist Pixel</strong>, global open-source foundries, <strong>Fontshare</strong>, <strong>Awwwards Free Fonts</strong>, and <strong>laudebugs/uses</strong>.
         </p>
       </div>
     </section>
@@ -154,7 +94,7 @@ export function renderIndexShell(
             id="idx-search"
             type="search"
             value="${esc(filters.query)}"
-            placeholder="Geist Pixel, Fraunces, Satoshi, Fira Code, ELSH, Behance…"
+            placeholder="Geist Pixel, Sankofa, Velvetyne, Japan, OFL, Fraunces…"
             class="text-input"
           />
         </div>
@@ -212,6 +152,16 @@ export function renderIndexShell(
         </div>
 
         <div class="filter-row">
+          <span class="mono-label row-tag">REGION</span>
+          <div class="chip-row" role="group" aria-label="Filter by region (multi-select)">
+            ${REGIONS.map((r) => {
+              const active = r === "all" ? filters.regions.length === 0 : filters.regions.includes(r);
+              return `<button type="button" class="chip ${active ? "is-active" : ""}" aria-pressed="${active}" data-region="${r}">${r === "all" ? "All Regions" : r}</button>`;
+            }).join("")}
+          </div>
+        </div>
+
+        <div class="filter-row">
           <span class="mono-label row-tag">SOURCE</span>
           <div class="chip-row" role="group" aria-label="Filter by source (multi-select)">
             ${SOURCES.map((s) => {
@@ -226,7 +176,14 @@ export function renderIndexShell(
           <div class="chip-row" role="group" aria-label="Filter by licence (multi-select)">
             ${LICENSE_OPTIONS.map(([id, label]) => {
               const active = id === "all" ? filters.licenses.length === 0 : filters.licenses.includes(id);
-              return `<button type="button" class="chip ${active ? "is-active" : ""}" aria-pressed="${active}" data-lic="${id}">${label}</button>`;
+              if (id === "all" || id === "open") {
+                return `<button type="button" class="chip ${active ? "is-active" : ""}" aria-pressed="${active}" data-lic="${id}">${label}</button>`;
+              }
+              return `
+                <span class="lic-tip-wrap">
+                  <button type="button" class="chip ${active ? "is-active" : ""}" aria-pressed="${active}" data-lic="${id}">${label}</button>
+                  ${renderLicenseTooltipMarkup(id)}
+                </span>`;
             }).join("")}
           </div>
         </div>
@@ -274,25 +231,28 @@ export function renderFontCard(
   font: FontEntry,
   filters: FilterState,
   shortlisted: boolean,
-  pairing: PairingState
+  lab: LabState
 ): string {
   const live = isLiveFont(font);
   const fam = getSpecimenFontFamily(font);
   const isGeistElsh = font.axes.some((a) => a.tag === "ELSH");
-  const isHeading = pairing.headingSlug === font.slug;
-  const isBody = pairing.bodySlug === font.slug;
+  const isHeading = lab.headingSlug === font.slug;
+  const isBody = lab.bodySlug === font.slug;
 
   const sourceBadges = font.sources
-    .slice(0, 2)
+    .slice(0, 1)
     .map((s) => `<span class="badge">${SOURCE_LABELS[s]}</span>`)
     .join("");
+
+  const regionBadge = `<button type="button" class="badge badge-region" data-region="${esc(font.region)}" title="Filter by region: ${esc(font.region)} (${esc(font.country)})">${esc(font.country)}</button>`;
 
   const axisBadges = font.axes.length
     ? `<span class="badge badge-axis">${font.axes.map((a) => a.tag).join(" · ")}</span>`
     : "";
 
-  const elshBar = isGeistElsh && font.axes[0]?.stops
-    ? `
+  const elshBar =
+    isGeistElsh && font.axes[0]?.stops
+      ? `
       <div class="elsh-strip" data-elsh-strip="${esc(font.slug)}">
         ${font.axes[0].stops
           .map(
@@ -306,7 +266,7 @@ export function renderFontCard(
           )
           .join("")}
       </div>`
-    : "";
+      : "";
 
   const specimenHtml = live
     ? `
@@ -321,7 +281,7 @@ export function renderFontCard(
       <a href="/font/${esc(font.slug)}" data-nav-font="${esc(font.slug)}" class="card-specimen external-specimen">
         <span class="external-title">${esc(font.name)}</span>
         <span class="external-meta">
-          ${esc(font.designer)} · Open specimen &amp; foundry install guide →
+          Hosted externally (${esc(font.designer)}) · Open to visit foundry or drop local file →
         </span>
       </a>`;
 
@@ -337,8 +297,8 @@ export function renderFontCard(
         <div class="card-quick-actions">
           ${
             live
-              ? `<button type="button" class="icon-btn ${isHeading ? "is-active" : ""}" data-set-heading="${esc(font.slug)}" title="Use as Pairing Heading">H</button>
-                 <button type="button" class="icon-btn ${isBody ? "is-active" : ""}" data-set-body="${esc(font.slug)}" title="Use as Pairing Body">B</button>`
+              ? `<button type="button" class="icon-btn ${isHeading ? "is-active" : ""}" data-set-heading="${esc(font.slug)}" title="Use as Heading in /lab">H</button>
+                 <button type="button" class="icon-btn ${isBody ? "is-active" : ""}" data-set-body="${esc(font.slug)}" title="Use as Body in /lab">B</button>`
               : ""
           }
           <button
@@ -357,9 +317,9 @@ export function renderFontCard(
       <div class="card-foot">
         <div class="badge-row">
           ${renderLicenseTag(font, { clickable: true })}
+          ${regionBadge}
           ${sourceBadges}
           ${axisBadges}
-          ${!live ? `<span class="badge">Foundry Link</span>` : ""}
         </div>
         <a href="/font/${esc(font.slug)}" data-nav-font="${esc(font.slug)}" class="inspect-link">
           Inspect &amp; Install →
