@@ -394,6 +394,16 @@ input[type="range"].studio-slider::-moz-range-thumb {
   font-size: 14.5px;
 }
 
+.hero-inline-link {
+  color: var(--fg);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.hero-inline-link:hover {
+  color: var(--accent);
+}
+
 /* ---- PAIRING LAB DRAWER ---- */
 .pairing-drawer {
   border: 1px solid var(--border-strong);

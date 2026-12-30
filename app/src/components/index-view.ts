@@ -78,10 +78,10 @@ export function renderIndexShell(
   return `
     <section class="hero-strip">
       <div class="hero-copy">
-        <p class="mono-label accent-text">TYPE INDEX · ${totalAll} FONTS · LIVE VARIABLE STUDIO &amp; PAIRING LAB</p>
+        <p class="mono-label accent-text">TYPE INDEX · ${totalAll} FONTS</p>
         <h1 class="hero-title">Fonts to use in projects</h1>
         <p class="hero-desc">
-          Browse open-licensed and independent typefaces by style, region, and licence — including self-hosted <strong>Vercel Geist &amp; Geist Pixel</strong>, global open-source foundries, <strong>Fontshare</strong>, <strong>Awwwards Free Fonts</strong>, and <strong>laudebugs/uses</strong>.
+          Type custom text below to preview live fonts, combine Style, Region, Source, and Licence filters, hover any licence badge to check usage rights, click a font to tune variable axes and copy install snippets, or open <a href="/lab" data-nav-lab class="hero-inline-link">Pairing Lab</a> to test combinations.
         </p>
       </div>
     </section>
