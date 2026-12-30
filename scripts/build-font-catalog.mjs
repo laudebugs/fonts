@@ -616,6 +616,39 @@ for (const f of fontshareRaw) {
   });
 }
 
+const LICENSE_TAG_MAP = {
+  "OFL-1.1": "SIL OFL 1.1",
+  "Apache-2.0": "Apache 2.0",
+  "MIT": "MIT License",
+  "ITF-FFL": "ITF Free Font License",
+  "Personal-Free": "Free for Personal Use",
+  "Commercial": "Commercial License",
+  "Check-License": "Check License"
+};
+
+const PERSONAL_FREE_HOSTS = new Set([
+  "pangrampangram.com",
+  "dirtylinestudio.com",
+  "atipofoundry.com",
+  "losttype.com",
+  "fontfabric.com",
+  "blazetype.eu",
+  "pixelsurplus.com",
+  "pixelbuddha.net",
+  "graphicpear.com"
+]);
+
+const COMMERCIAL_FOUNDRY_HOSTS = new Set([
+  "myfonts.com",
+  "fontspring.com"
+]);
+
+const OPEN_FOUNDRY_HOSTS = new Set([
+  "collletttivo.it",
+  "theleagueofmoveabletype.com",
+  "velvetyne.fr"
+]);
+
 // ---- 5. ALL 288 AWWWARDS FREE FONTS (ENRICHED WITH FONTSOURCE / FONTSHARE) ----
 let awwwardsLiveMatched = 0;
 for (const a of awwwardsRaw) {
@@ -623,11 +656,18 @@ for (const a of awwwardsRaw) {
     .replace(/\s*\(free[^)]*\)/gi, "")
     .replace(/\s*[-–|]\s*free.*$/i, "")
     .trim();
-  const slug = slugify(cleanName || a.name);
+  const urlStr = a.url || "";
+  const fsUrlMatch = /fontshare\.com\/fonts\/([a-z0-9-]+)/i.exec(urlStr);
+  const gfUrlMatch = /fonts\.google\.com\/specimen\/([^/?#]+)/i.exec(urlStr);
+  const slug = fsUrlMatch ? slugify(fsUrlMatch[1]) : slugify(cleanName || a.name);
 
   // Check if Fontshare already has it or Fontsource matches it
   const existing = bySlug.get(slug);
-  const fsMatch = fsByExact.get(exactKey(cleanName)) || fsByNorm.get(normKey(cleanName));
+  const gfName = gfUrlMatch ? decodeURIComponent(gfUrlMatch[1]).replace(/\+/g, " ") : "";
+  const fsMatch =
+    (gfName ? fsByExact.get(exactKey(gfName)) : null) ||
+    fsByExact.get(exactKey(cleanName)) ||
+    fsByNorm.get(normKey(cleanName));
 
   if (existing) {
     awwwardsLiveMatched++;
@@ -676,8 +716,23 @@ for (const a of awwwardsRaw) {
     continue;
   }
 
-  // Indie Awwwards font (no public CDN webfont — crisp Foundry Specimen Card + direct download/foundry link)
-  const isLikelyVar = /variable/i.test(a.name) || /variable/i.test(a.url || "");
+  // Indie Awwwards font — classify license accurately by verified foundry host policy
+  const hostClean = String(a.host || "").toLowerCase().replace(/^www\./, "");
+  const isLikelyVar = /variable/i.test(a.name) || /variable/i.test(urlStr);
+  let inferredLicense = "Check-License";
+  let inferredNote = `Listed in Awwwards Free Fonts (${hostClean || "foundry"}). Check the foundry's licence file before commercial production use.`;
+
+  if (OPEN_FOUNDRY_HOSTS.has(hostClean) || /open-foundry\.com\/fonts\/junicode/i.test(urlStr)) {
+    inferredLicense = "OFL-1.1";
+    inferredNote = `Published by an open-licensed foundry (${hostClean}). Verify the included OFL 1.1 licence file in the download package.`;
+  } else if (PERSONAL_FREE_HOSTS.has(hostClean)) {
+    inferredLicense = "Personal-Free";
+    inferredNote = `Free personal or trial download from ${hostClean}. Commercial projects require purchasing a commercial licence from the foundry.`;
+  } else if (COMMERCIAL_FOUNDRY_HOSTS.has(hostClean)) {
+    inferredLicense = "Commercial";
+    inferredNote = `Listed via commercial foundry marketplace (${hostClean}). Verify commercial licensing terms before embedding.`;
+  }
+
   upsertFont({
     slug,
     name: cleanName || a.name,
@@ -685,8 +740,8 @@ for (const a of awwwardsRaw) {
     designer: a.designer && a.designer !== a.host ? a.designer : (a.host || "Independent Foundry"),
     category: mapCategory("", cleanName || a.name),
     sources: ["awwwards"],
-    license: "Verify",
-    licenseNote: `Listed in Awwwards Free Fonts (${a.host || "foundry"}). Check the foundry's licence file before commercial production use.`,
+    license: inferredLicense,
+    licenseNote: inferredNote,
     variable: isLikelyVar,
     axes: isLikelyVar ? [{ tag: "wght", name: "Weight", min: 100, max: 900, def: 400, step: 1 }] : [],
     weights: [400],
@@ -695,17 +750,24 @@ for (const a of awwwardsRaw) {
     provider: "external",
     foundryUrl: a.url || a.awwwardsUrl,
     awwwardsUrl: a.awwwardsUrl,
-    tags: ["awwwards", ...(a.host ? [a.host.replace(/^www\./, "")] : [])],
-    description: `Curated in the Awwwards Free Fonts collection. Visit ${a.host || "the foundry page"} to download and verify licence terms.`,
+    tags: ["awwwards", ...(hostClean ? [hostClean] : [])],
+    description: `Curated in the Awwwards Free Fonts collection. Visit ${hostClean || "the foundry page"} to download and verify licence terms.`,
     featuredRank: 120
   });
 }
 
-const catalog = Array.from(bySlug.values()).sort((a, b) => {
-  const rankDiff = (a.featuredRank ?? 9999) - (b.featuredRank ?? 9999);
-  if (rankDiff !== 0) return rankDiff;
-  return a.name.localeCompare(b.name);
-});
+const catalog = Array.from(bySlug.values())
+  .map((f) => {
+    const licenseTag = LICENSE_TAG_MAP[f.license] || "Check License";
+    const licSlugTag = `license:${String(f.license).toLowerCase()}`;
+    const tags = Array.from(new Set([licSlugTag, ...(f.tags || [])]));
+    return { ...f, licenseTag, tags };
+  })
+  .sort((a, b) => {
+    const rankDiff = (a.featuredRank ?? 9999) - (b.featuredRank ?? 9999);
+    if (rankDiff !== 0) return rankDiff;
+    return a.name.localeCompare(b.name);
+  });
 
 fs.mkdirSync(path.dirname(OUT_FILE), { recursive: true });
 fs.writeFileSync(OUT_FILE, JSON.stringify(catalog, null, 2) + "\n", "utf8");

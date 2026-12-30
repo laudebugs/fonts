@@ -2,6 +2,7 @@ import type { FontEntry } from "../types";
 import { esc } from "../lib/dom";
 import { ensureFontLoaded, getSpecimenFontFamily, isLiveFont } from "../lib/font-loader";
 import { buildInstallTabs, getLicenceRights } from "../lib/install-guides";
+import { renderLicenseTag } from "../lib/licenses";
 
 export const GLYPH_SETS: Record<string, { label: string; chars: string[] }> = {
   upper: { label: "A–Z", chars: "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("") },
@@ -275,9 +276,7 @@ export function renderInstallPanel(font: FontEntry, activeTabId: string): string
       <div class="licence-card">
         <div class="licence-head">
           <span class="mono-label">LICENCE &amp; HOSTING RIGHTS</span>
-          <span class="badge ${["OFL-1.1", "Apache-2.0", "MIT"].includes(font.license) ? "badge-open" : font.license === "ITF-FFL" ? "badge-itf" : "badge-verify"}">
-            ${esc(font.license)}
-          </span>
+          ${renderLicenseTag(font)}
         </div>
         <p class="muted-note">${esc(font.licenseNote)}</p>
         <ul class="rights-list">

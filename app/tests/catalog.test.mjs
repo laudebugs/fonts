@@ -51,9 +51,25 @@ test("Geist Pixel and Geist Serif carry verified ELSH variable axes and self-hos
   }
 });
 
-test("licence boundaries are strictly enforced (no ITF-FFL or Commercial binaries self-hosted)", () => {
+test("every font carries a canonical license, licenseTag, licenseNote, and license:* tag", () => {
+  const allowed = new Set([
+    "OFL-1.1",
+    "Apache-2.0",
+    "MIT",
+    "ITF-FFL",
+    "Personal-Free",
+    "Commercial",
+    "Check-License",
+  ]);
   for (const f of fonts) {
-    if (f.license === "ITF-FFL" || f.license === "Commercial" || f.license === "Verify") {
+    assert.ok(allowed.has(f.license), `unexpected license ${f.license} on ${f.slug}`);
+    assert.ok(typeof f.licenseTag === "string" && f.licenseTag.length > 0, `missing licenseTag on ${f.slug}`);
+    assert.ok(typeof f.licenseNote === "string" && f.licenseNote.length > 0, `missing licenseNote on ${f.slug}`);
+    assert.ok(
+      Array.isArray(f.tags) && f.tags.includes(`license:${f.license.toLowerCase()}`),
+      `missing canonical license:* tag on ${f.slug}`
+    );
+    if (!["OFL-1.1", "Apache-2.0", "MIT"].includes(f.license)) {
       assert.notEqual(f.provider, "self-hosted", `${f.slug} (${f.license}) must not be self-hosted`);
     }
   }

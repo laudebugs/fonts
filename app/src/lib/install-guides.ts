@@ -181,9 +181,11 @@ export function buildInstallTabs(font: FontEntry): InstallTab[] {
     summary:
       font.license === "Commercial"
         ? "Obtain a desktop or webfont licence directly from the official foundry before deploying publicly."
-        : font.license === "Verify"
-          ? "Download from the original foundry or designer page below and verify the included licence file before commercial use."
-          : "Install on macOS/Linux for editors and design tools, or download webfont files directly from the upstream source.",
+        : font.license === "Personal-Free"
+          ? "Free personal or trial download from the foundry. Purchase a commercial licence before using in commercial projects."
+          : font.license === "Check-License"
+            ? "Download from the original foundry or designer page below and verify the included licence file before commercial use."
+            : "Install on macOS/Linux for editors and design tools, or download webfont files directly from the upstream source.",
     code: cliLines.join("\n"),
     links: externalLinks,
   });
@@ -215,11 +217,18 @@ export function getLicenceRights(font: FontEntry): LicenceRightsRow[] {
         { ok: false, caution: true, text: "Do NOT subset or convert file formats (ship ITF's files untouched)" },
         { ok: true, text: "Safe to load live via api.fontshare.com/v2/css or private kit" },
       ];
+    case "Personal-Free":
+      return [
+        { ok: true, text: "Free for personal, student, or trial evaluation downloads" },
+        { ok: false, caution: true, text: "Commercial projects require buying a licence from the foundry" },
+        { ok: false, caution: true, text: "Binaries are NOT redistributed on fonts.laudebugs.me" },
+        { ok: true, text: "Direct foundry link & Awwwards showcase preserved below" },
+      ];
     case "Commercial":
       return [
         { ok: false, caution: true, text: "Commercial / single-user licence — verify terms with foundry" },
         { ok: false, caution: true, text: "Binaries are NOT redistributed on fonts.laudebugs.me" },
-        { ok: true, text: "Catalogued from laudebugs/uses with direct official foundry link" },
+        { ok: true, text: "Catalogued with direct official foundry link" },
       ];
     default:
       return [

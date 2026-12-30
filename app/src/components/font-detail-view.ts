@@ -1,6 +1,7 @@
 import type { FontEntry } from "../types";
 import { esc } from "../lib/dom";
 import { ensureFontLoaded, getSpecimenFontFamily, isLiveFont } from "../lib/font-loader";
+import { renderLicenseTag } from "../lib/licenses";
 import {
   GLYPH_SETS,
   renderDetailPairingPanel,
@@ -234,7 +235,7 @@ export function renderFontDetailView(
       <section class="detail-header">
         <div class="detail-header-main">
           <div class="badge-row">
-            <span class="badge ${["OFL-1.1", "Apache-2.0", "MIT"].includes(font.license) ? "badge-open" : font.license === "ITF-FFL" ? "badge-itf" : "badge-verify"}">${esc(font.license)}</span>
+            ${renderLicenseTag(font, { jumpToRights: true })}
             ${font.sources.map((s) => `<span class="badge">${esc(s)}</span>`).join("")}
             ${font.variable ? `<span class="badge badge-axis">Variable · ${font.axes.length || 1} Axis${font.axes.length > 1 ? "es" : ""}</span>` : `<span class="badge">Static</span>`}
             ${font.provider === "self-hosted" ? `<span class="badge badge-open">Self-Hosted WOFF2</span>` : ""}
@@ -247,12 +248,12 @@ export function renderFontDetailView(
 
         <div class="detail-stats">
           <div>
-            <span class="mono-label">STYLES</span>
-            <strong>${font.weights.length}${font.hasItalic ? " + Ital" : ""}</strong>
+            <span class="mono-label">LICENCE</span>
+            <strong>${esc(font.licenseTag)}</strong>
           </div>
           <div>
             <span class="mono-label">AXES</span>
-            <strong>${font.axes.length ? font.axes.map((a) => a.tag).join(", ") : "Static"}</strong>
+            <strong>${font.axes.length ? font.axes.map((a) => a.tag).join(", ") : `${font.weights.length} Static`}</strong>
           </div>
           <div>
             <span class="mono-label">DELIVERY</span>

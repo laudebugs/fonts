@@ -1,6 +1,6 @@
 import "./styles/main.css";
 import rawCatalog from "./data/fonts.json";
-import type { FontCategory, FontEntry, FontSource } from "./types";
+import type { FilterState, FontCategory, FontEntry, FontSource } from "./types";
 import { ensureFontLoaded, isLiveFont } from "./lib/font-loader";
 import { copyToClipboard, esc, showToast } from "./lib/dom";
 import {
@@ -295,7 +295,7 @@ appRoot.addEventListener("click", (event) => {
   }
 
   if (target.dataset.lic) {
-    const next = target.dataset.lic as "open" | "itf" | "verify";
+    const next = target.dataset.lic as FilterState["license"];
     filters.license = filters.license === next ? "all" : next;
     visibleLimit = PAGE_CHUNK;
     render();

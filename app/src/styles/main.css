@@ -61,6 +61,8 @@
   --accent-fg: #ffffff;
   --ok: #1b7f4b;
   --warn: #a6620a;
+  --info: #22599a;
+  --commercial: #9a2f43;
   --logo-bg: #141416;
   --logo-fg: #f7f6f2;
   --logo-guide: #3a3a42;
@@ -78,6 +80,8 @@
   --accent-fg: #0e0e10;
   --ok: #46c983;
   --warn: #f0ad4e;
+  --info: #6ea8fe;
+  --commercial: #f27c8f;
   --logo-bg: #f2f1ec;
   --logo-fg: #0e0e10;
   --logo-guide: #b5b3aa;
@@ -700,6 +704,57 @@ input[type="range"].studio-slider::-moz-range-thumb {
 .badge-axis {
   border-color: var(--accent);
   color: var(--accent);
+}
+
+/* Dedicated canonical licence tag pill on every font */
+.license-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: "Geist Mono", monospace;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  padding: 4px 7px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg);
+  color: var(--fg);
+  white-space: nowrap;
+}
+
+.license-tag.is-clickable {
+  cursor: pointer;
+  transition: opacity 120ms ease, transform 120ms ease;
+}
+
+.license-tag.is-clickable:hover {
+  opacity: 0.85;
+}
+
+.license-tone-open {
+  border-color: var(--ok);
+  color: var(--ok);
+}
+
+.license-tone-itf {
+  border-color: var(--warn);
+  color: var(--warn);
+}
+
+.license-tone-personal {
+  border-color: var(--info);
+  color: var(--info);
+}
+
+.license-tone-commercial {
+  border-color: var(--commercial);
+  color: var(--commercial);
+}
+
+.license-tone-check {
+  border-style: dashed;
+  border-color: var(--border-strong);
+  color: var(--muted);
 }
 
 .inspect-link {
