@@ -2,7 +2,7 @@
 
 Date: 2026-12-07 · Scope: docs/reference/font-sources.md · Legend: ✅ confirmed · ✏️ corrected · ⚠️ unverified · n/a not a factual claim
 
-- **Totals:** 42 rows: 33 ✅ confirmed, 2 ✏️ corrected, 3 ⚠️ unverified, 4 not factual claims.
+- **Totals:** 43 rows: 34 ✅ confirmed, 2 ✏️ corrected, 3 ⚠️ unverified, 4 not factual claims.
 
 | # | Claim | Verdict | Source and reason |
 |---|---|---|---|
@@ -32,6 +32,7 @@ Date: 2026-12-07 · Scope: docs/reference/font-sources.md · Legend: ✅ confirm
 | F1-24 | UNCUT.wtf catalogues contemporary fonts, free for commercial use; states no licence | ✅ | uncut.wtf: "free for commercial use", "All fonts copyright of their respective creators", 2026-12-07 |
 | F1-25 | Font Library is a catalogue of fonts | ⚠️ | fontlibrary.org returned only navigation labels on 2026-12-07; marked "not verified" in the reference |
 | F1-26 | Inter, IBM Plex, Source Sans and JetBrains Mono are OFL in their own GitHub repositories | ✅ | LICENSE files in rsms/inter, IBM/plex, adobe-fonts/source-sans, JetBrains/JetBrainsMono each name "SIL Open Font License" "Version 1.1", 2026-12-07 |
+| F1-43 | Vercel Geist (`vercel/geist-font`) is OFL 1.1 and ships Geist Sans, Geist Serif, Geist Mono, and Geist Pixel (Square, Grid, Circle, Triangle, Line) via `npm i geist` and Google Fonts | ✅ | `vercel.com/font?type=pixel` and `vercel/geist-font/main/LICENSE.txt` ("SIL Open Font License, Version 1.1"), verified 2026-12-29 |
 | F1-27 | OFL site lists Adobe Fonts' open section and V-fonts, and tells readers to check each licence | ✅ | openfontlicense.org/ofl-fonts, 2026-12-07 |
 | F1-28 | The OFL lets you self-host, subset, modify and commit a font to a public repository | ✅ | OFL 1.1 Permission & Conditions: permission "to use, study, copy, merge, embed, modify, redistribute, and sell modified and unmodified copies", provided it is not sold by itself and keeps the licence; openfontlicense.org |
 | F1-29 | Many open-licensed foundries' families also appear on Fontsource | ✅ | Fontsource lists 198 non-Google families, among them Velvetyne's (F1-19); api.fontsource.org/v1/fonts |

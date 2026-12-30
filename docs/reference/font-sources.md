@@ -32,7 +32,7 @@ These sources publish or collect fonts. Many of their families also appear on Fo
 | [UNCUT.wtf](https://uncut.wtf) | Catalogue of contemporary fonts, free for commercial use | Varies per font; the site states no licence |
 | [Font Library](https://fontlibrary.org) | Catalogue of fonts | Not verified here |
 
-Several companies publish their families under OFL in their own GitHub repositories: Inter (`rsms/inter`), IBM Plex (`IBM/plex`), Source Sans (`adobe-fonts/source-sans`) and JetBrains Mono (`JetBrains/JetBrainsMono`).
+Several companies publish their families under OFL in their own GitHub repositories: Inter (`rsms/inter`), IBM Plex (`IBM/plex`), Source Sans (`adobe-fonts/source-sans`), JetBrains Mono (`JetBrains/JetBrainsMono`), and Vercel Geist (`vercel/geist-font`, covering Geist Sans, Geist Serif, Geist Mono, and [Geist Pixel](https://vercel.com/font?type=pixel) with Square, Grid, Circle, Triangle, and Line variants via `npm i geist` or Google Fonts).
 
 SIL's OFL site also lists Adobe Fonts' open-source section and V-fonts as sources. SIL adds a caveat that applies to every row above: "check the authorship information and licensing of each font yourself before you use it or build upon it."
 
