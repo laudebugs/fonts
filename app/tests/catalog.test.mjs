@@ -83,3 +83,21 @@ test("multi-axis variable showcase fonts include non-weight axes", () => {
   const recursive = fonts.find((f) => f.slug === "recursive");
   assert.ok(recursive && recursive.axes.some((a) => a.tag === "CASL") && recursive.axes.some((a) => a.tag === "MONO"));
 });
+
+test("multiselect filter semantics support OR within a row and AND across rows", () => {
+  const pixelOnly = fonts.filter((f) => f.category === "pixel");
+  const monoOnly = fonts.filter((f) => f.category === "mono");
+  const pixelOrMono = fonts.filter((f) => ["pixel", "mono"].includes(f.category));
+  assert.equal(pixelOrMono.length, pixelOnly.length + monoOnly.length);
+  assert.ok(pixelOrMono.length > pixelOnly.length && pixelOrMono.length > monoOnly.length);
+
+  const combined = fonts.filter(
+    (f) =>
+      ["pixel", "mono"].includes(f.category) &&
+      ["vercel", "uses"].some((s) => f.sources.includes(s)) &&
+      ["OFL-1.1", "ITF-FFL"].includes(f.license)
+  );
+  assert.ok(combined.some((f) => f.slug === "geist-pixel"), "geist-pixel should match (pixel|mono) AND (vercel|uses) AND (OFL-1.1|ITF-FFL)");
+  assert.ok(combined.some((f) => f.slug === "fira-code"), "fira-code should match (pixel|mono) AND (vercel|uses) AND (OFL-1.1|ITF-FFL)");
+  assert.ok(!combined.some((f) => f.slug === "operator-mono"), "commercial operator-mono should be excluded by OFL-1.1|ITF-FFL");
+});
