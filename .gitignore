@@ -23,6 +23,10 @@ node_modules/
 target/
 dist/
 coverage/
+.cf/
+.cloudflare/
+.wrangler/
+.vite/
 
 # Raw web captures, HAR archives, and native browser shell caches (NEVER commit)
 captures/

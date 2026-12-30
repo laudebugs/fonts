@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" fill="#111113"/>
+  <!-- Typographic baseline & cap-height guide hairlines -->
+  <line x1="6" y1="14" x2="58" y2="14" stroke="#2c2c31" stroke-width="1" stroke-dasharray="2 2"/>
+  <line x1="6" y1="50" x2="58" y2="50" stroke="#c84b28" stroke-width="1.5"/>
+  <!-- Geometric editorial "A" stem + apex -->
+  <path d="M12 50L24 14H31L43 50H35.8L33.2 41.5H21.6L19 50H12ZM23.4 35.5H31.4L27.4 22.3L23.4 35.5Z" fill="#f7f6f2"/>
+  <!-- Variable-axis pixel corner module (2x2 stepped matrix evoking Geist Pixel & ELSH) -->
+  <rect x="44" y="14" width="6" height="6" fill="#e8623d"/>
+  <rect x="52" y="14" width="6" height="6" fill="#f7f6f2"/>
+  <rect x="52" y="22" width="6" height="6" fill="#e8623d"/>
+  <rect x="44" y="44" width="6" height="6" fill="#f7f6f2"/>
+  <rect x="52" y="44" width="6" height="6" fill="#e8623d"/>
+</svg>

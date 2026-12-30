@@ -80,12 +80,15 @@ jobs:
         with: { persist-credentials: false }
       - uses: actions/setup-node@v7.2.0
         with: { node-version: 22 }
-      # TODO(project): set up your toolchain here (pnpm, rust-toolchain, setup-python, ...).
+      - name: Install app dependencies
+        run: cd app && npm ci
       - run: make check-code
       - env:
           RUN_TOOLING_TESTS: ${{ needs.changes.outputs.tooling }}
           RUN_TODO_TESTS: ${{ needs.changes.outputs.todos }}
         run: make test
+      - name: Build production bundle
+        run: cd app && npm run build
 
   # The only required status check in branch protection. Passes when every needed job passed or was skipped.
   # A draft's gate therefore passes without the tests: merge only once `code` has succeeded on the head.
