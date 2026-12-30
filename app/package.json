@@ -1,0 +1,19 @@
+{
+  "name": "fonts-laudebugs-me",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "cf dev",
+    "build": "cf build",
+    "deploy": "cf deploy --prebuilt",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "2.2.3",
+    "cf": "1.4.0",
+    "typescript": "5.9.3",
+    "vite": "7.3.1"
+  }
+}

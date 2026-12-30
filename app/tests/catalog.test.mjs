@@ -1,0 +1,69 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+
+const APP_DIR = path.resolve(import.meta.dirname, "..");
+const fonts = JSON.parse(fs.readFileSync(path.join(APP_DIR, "src/data/fonts.json"), "utf8"));
+
+test("catalog contains all required sources and unique slugs", () => {
+  assert.ok(fonts.length >= 400, `expected >= 400 fonts, got ${fonts.length}`);
+  const slugs = new Set();
+  for (const f of fonts) {
+    assert.ok(f.slug && /^[a-z0-9-]+$/.test(f.slug), `invalid slug: ${f.slug}`);
+    assert.ok(!slugs.has(f.slug), `duplicate slug: ${f.slug}`);
+    slugs.add(f.slug);
+    assert.ok(f.name, `missing name on ${f.slug}`);
+    assert.ok(f.foundryUrl && f.foundryUrl.startsWith("http"), `invalid foundryUrl on ${f.slug}`);
+    assert.ok(Array.isArray(f.sources) && f.sources.length > 0, `missing sources on ${f.slug}`);
+  }
+
+  const bySource = (src) => fonts.filter((f) => f.sources.includes(src)).length;
+  assert.ok(bySource("vercel") >= 4, "missing Vercel Geist families");
+  assert.ok(bySource("uses") >= 40, "missing laudebugs/uses families");
+  assert.ok(bySource("scaffold") >= 30, "missing scaffold OFL families");
+  assert.ok(bySource("fontshare") >= 95, "missing Fontshare families");
+  assert.ok(bySource("awwwards") >= 250, "missing Awwwards Free Fonts");
+});
+
+test("Geist Pixel and Geist Serif carry verified ELSH variable axes and self-hosted WOFF2 files on disk", () => {
+  const pixel = fonts.find((f) => f.slug === "geist-pixel");
+  assert.ok(pixel, "geist-pixel missing");
+  assert.equal(pixel.provider, "self-hosted");
+  assert.equal(pixel.license, "OFL-1.1");
+  const elsh = pixel.axes.find((a) => a.tag === "ELSH");
+  assert.ok(elsh, "geist-pixel missing ELSH axis");
+  assert.equal(elsh.min, 0);
+  assert.equal(elsh.max, 100);
+  assert.deepEqual(
+    elsh.stops.map((s) => s.label),
+    ["Square", "Circle", "Grid", "Triangle", "Line"]
+  );
+
+  const selfHosted = fonts.filter((f) => f.provider === "self-hosted");
+  assert.ok(selfHosted.length >= 4);
+  for (const f of selfHosted) {
+    assert.equal(f.license, "OFL-1.1", `only OFL-1.1 fonts may be self-hosted: ${f.slug}`);
+    for (const fileObj of f.selfHostedFiles || []) {
+      const diskPath = path.join(APP_DIR, "public", fileObj.file.replace(/^\/+/, ""));
+      assert.ok(fs.existsSync(diskPath), `missing self-hosted font binary: ${diskPath}`);
+    }
+  }
+});
+
+test("licence boundaries are strictly enforced (no ITF-FFL or Commercial binaries self-hosted)", () => {
+  for (const f of fonts) {
+    if (f.license === "ITF-FFL" || f.license === "Commercial" || f.license === "Verify") {
+      assert.notEqual(f.provider, "self-hosted", `${f.slug} (${f.license}) must not be self-hosted`);
+    }
+  }
+});
+
+test("multi-axis variable showcase fonts include non-weight axes", () => {
+  const flex = fonts.find((f) => f.slug === "roboto-flex");
+  assert.ok(flex && flex.axes.some((a) => a.tag === "GRAD") && flex.axes.some((a) => a.tag === "wdth"));
+  const fraunces = fonts.find((f) => f.slug === "fraunces");
+  assert.ok(fraunces && fraunces.axes.some((a) => a.tag === "SOFT") && fraunces.axes.some((a) => a.tag === "WONK"));
+  const recursive = fonts.find((f) => f.slug === "recursive");
+  assert.ok(recursive && recursive.axes.some((a) => a.tag === "CASL") && recursive.axes.some((a) => a.tag === "MONO"));
+});

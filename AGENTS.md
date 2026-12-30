@@ -8,7 +8,7 @@ This file holds what every session needs. Detail lives in `docs/agents/`, one fi
 
 ## What this project is
 
-<!-- FILL IN: three short sentences. What it is, who it is for, what the repo contains. -->
+Type Index (`fonts.laudebugs.me`) is a public specimen directory and variable-font testing studio built on Cloudflare Workers. It serves self-hosted open-licensed Vercel Geist webfonts alongside curated catalogs from Awwwards Free Fonts, Fontshare, Fontsource, and `laudebugs/uses`. The web app lives in `app/` and the catalog builder lives in `scripts/build-font-catalog.mjs`.
 
 Decisions are recorded as ADRs (architecture decision records) in `docs/decisions/`. Do not assume a decision that is not written there.
 
@@ -44,7 +44,8 @@ decisions-ledger.jsonl              append-only triggerable decision commitments
 docs/                               everything written down; every folder has a README index
   agents/ decisions/ plans/ todos/{ready,ongoing,done}/ bugs/
   research/ guidelines/ standards/ guides/ reference/
-scripts/                            repo tooling (todo board, doc-index check, worktree helpers)
+scripts/                            repo tooling (todo board, doc-index check, worktree helpers, catalog builder)
+app/                                Vite + Cloudflare Workers web app deployed to fonts.laudebugs.me
 .github/                            workflows, dependabot, PR and issue templates
 ```
 

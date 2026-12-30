@@ -1,0 +1,81 @@
+export type FontCategory = "pixel" | "sans" | "serif" | "display" | "mono" | "script";
+export type FontSource = "vercel" | "uses" | "scaffold" | "fontshare" | "awwwards";
+export type FontLicense = "OFL-1.1" | "Apache-2.0" | "MIT" | "ITF-FFL" | "Commercial" | "Verify";
+export type FontProvider = "self-hosted" | "google" | "fontsource" | "fontshare" | "external";
+
+export interface AxisStop {
+  label: string;
+  value: number;
+}
+
+export interface FontAxis {
+  tag: string;
+  name: string;
+  min: number;
+  max: number;
+  def: number;
+  step: number;
+  unit?: string;
+  stops?: AxisStop[];
+}
+
+export interface SelfHostedFile {
+  file: string;
+  weight: string;
+  style?: string;
+  label?: string;
+}
+
+export interface FontEntry {
+  slug: string;
+  name: string;
+  cssFamily: string;
+  designer: string;
+  category: FontCategory;
+  sources: FontSource[];
+  license: FontLicense;
+  licenseNote: string;
+  variable: boolean;
+  axes: FontAxis[];
+  weights: number[];
+  hasItalic: boolean;
+  openType: string[];
+  provider: FontProvider;
+  selfHostedFiles?: SelfHostedFile[];
+  fontsourceId?: string;
+  googleFamily?: string;
+  fontshareSlug?: string;
+  homebrewCask?: string;
+  githubRepo?: string;
+  foundryUrl: string;
+  awwwardsUrl?: string;
+  tags: string[];
+  description?: string;
+  featuredRank?: number;
+}
+
+export interface FilterState {
+  query: string;
+  sampleText: string;
+  size: number;
+  tracking: number;
+  weight: number;
+  category: FontCategory | "all";
+  source: FontSource | "all";
+  license: "all" | "open" | "itf" | "verify";
+  variableOnly: boolean;
+  liveOnly: boolean;
+  shortlistOnly: boolean;
+  viewMode: "grid" | "list";
+  sort: "featured" | "az" | "axes";
+}
+
+export interface InstallTab {
+  id: string;
+  label: string;
+  badge?: string;
+  summary: string;
+  code: string;
+  links?: { label: string; href: string }[];
+  warning?: string;
+}

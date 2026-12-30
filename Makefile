@@ -28,9 +28,9 @@ check-boundaries: ## Enforce project-policy.json bundle boundaries, import cycle
 review-context: ## Build a token-scoped review bundle (usage: make review-context AXIS=standards|spec|readability|prose BASE=origin/main)
 	@node scripts/review-context.mjs --base "$(or $(BASE),origin/main)" --axis "$(or $(AXIS),standards)"
 
-check-code: ## STUB: typecheck + lint + duplication + dead-code + boundaries for your stack
+check-code: ## Typecheck and enforce module boundaries
 	@$(STEP) "check-boundaries" node scripts/impact-and-boundaries.mjs --check-boundaries
-	@echo "check-code: stack gates not configured yet. Add your stack's gates here (see docs/guidelines/maintainability.md)."
+	@$(STEP) "app typecheck" bash -c "cd app && npm run typecheck"
 
 fmt: ## STUB: format the code
 	@echo "fmt: not configured yet."
@@ -45,7 +45,7 @@ test: ## Scaffold script tests; STUB for your stack's tests
 	else $(STEP) "tooling tests" node --test $(TOOLING_TESTS); fi
 	@if [ "$(RUN_TODO_TESTS)" = false ]; then echo "test: todo tests skipped (RUN_TODO_TESTS=false)"; \
 	else $(STEP) "todo tests" node --test $(TODO_TESTS); fi
-	@echo "test: add your stack's tests here."
+	@$(STEP) "app tests" bash -c "cd app && npm test"
 
 todos: ## Print the derived todo board and triggered decision ledger; PLAN=<plan> filters by plan
 	node scripts/check-todos.mjs $(if $(PLAN),--plan "$(PLAN)",--board)
