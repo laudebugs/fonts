@@ -5,10 +5,9 @@ export interface HeaderProps {
   totalFonts: number;
   variableCount: number;
   shortlistCount: number;
-  pairingOpen: boolean;
+  activePage: "index" | "font" | "lab";
   shortlistActive: boolean;
   themePref: ThemePref;
-  isDetailPage: boolean;
 }
 
 const THEME_LABELS: Record<ThemePref, string> = {
@@ -36,17 +35,17 @@ export function renderHeader(props: HeaderProps): string {
         </a>
 
         <div class="header-actions">
-          <button
-            type="button"
-            class="btn btn-sm ${props.pairingOpen && !props.isDetailPage ? "is-active" : ""}"
-            data-toggle-pairing
-            aria-expanded="${props.pairingOpen}"
+          <a
+            href="/lab"
+            data-nav-lab
+            class="btn btn-sm ${props.activePage === "lab" ? "is-active" : ""}"
+            aria-current="${props.activePage === "lab" ? "page" : "false"}"
           >
             Pairing Lab
-          </button>
+          </a>
           <button
             type="button"
-            class="btn btn-sm ${props.shortlistActive && !props.isDetailPage ? "is-active" : ""}"
+            class="btn btn-sm ${props.shortlistActive && props.activePage === "index" ? "is-active" : ""}"
             data-toggle-shortlist-filter
             aria-pressed="${props.shortlistActive}"
           >

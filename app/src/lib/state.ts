@@ -1,18 +1,37 @@
-import type { FilterState } from "../types";
+import type { FilterState, FontCategory, FontRegion, LicenseFilterValue } from "../types";
 
 export type ThemePref = "light" | "dark" | "system";
 
 export interface RouteState {
-  page: "index" | "font";
+  page: "index" | "font" | "lab";
   slug?: string;
 }
 
-export interface PairingState {
-  open: boolean;
+export type LabVibe =
+  | "editorial"
+  | "developer"
+  | "pixel"
+  | "cultural"
+  | "expressive"
+  | "minimal";
+
+export interface LabState {
   headingSlug: string;
   bodySlug: string;
+  monoSlug: string;
   headingSize: number;
+  headingWeight: number;
   bodySize: number;
+  lineHeight: number;
+  tracking: number;
+  layout: "editorial" | "ui" | "poster";
+  surface: "canvas" | "invert" | "accent";
+  pickerTarget: "heading" | "body" | "mono";
+  query: string;
+  vibes: LabVibe[];
+  categories: FontCategory[];
+  regions: FontRegion[];
+  licenses: LicenseFilterValue[];
 }
 
 const SHORTLIST_KEY = "fonts-shortlist-v1";
@@ -27,6 +46,7 @@ export function createInitialFilters(): FilterState {
     weight: 400,
     categories: [],
     sources: [],
+    regions: [],
     licenses: [],
     variableOnly: false,
     liveOnly: false,
@@ -36,18 +56,32 @@ export function createInitialFilters(): FilterState {
   };
 }
 
-export function createInitialPairing(): PairingState {
+export function createInitialLab(): LabState {
   return {
-    open: false,
     headingSlug: "geist-pixel",
     bodySlug: "geist",
+    monoSlug: "geist-mono",
     headingSize: 48,
+    headingWeight: 700,
     bodySize: 18,
+    lineHeight: 1.55,
+    tracking: -0.02,
+    layout: "editorial",
+    surface: "canvas",
+    pickerTarget: "heading",
+    query: "",
+    vibes: [],
+    categories: [],
+    regions: [],
+    licenses: [],
   };
 }
 
 export function parseRoute(pathname: string): RouteState {
   const clean = pathname.replace(/\/+$/, "") || "/";
+  if (clean === "/lab") {
+    return { page: "lab" };
+  }
   const match = /^\/font\/([a-z0-9-]+)$/i.exec(clean);
   if (match) {
     return { page: "font", slug: match[1].toLowerCase() };

@@ -204,11 +204,20 @@ export function getLicenceRights(font: FontEntry): LicenceRightsRow[] {
     case "OFL-1.1":
     case "Apache-2.0":
     case "MIT":
+    case "CC0-1.0":
       return [
         { ok: true, text: "Free for personal & commercial websites, apps, and print" },
         { ok: true, text: "Safe to self-host and commit WOFF2 files to public Git repos" },
         { ok: true, text: "Subsetting and format optimization permitted" },
-        { ok: true, text: font.provider === "self-hosted" ? "Bundled directly on fonts.laudebugs.me" : "Available via Fontsource / upstream open-source release" },
+        {
+          ok: true,
+          text:
+            font.license === "CC0-1.0"
+              ? "Dedicated to the public domain (CC0 1.0) with no attribution gate"
+              : font.provider === "self-hosted"
+                ? "Bundled directly on fonts.laudebugs.me"
+                : "Available via Fontsource / upstream open-source release",
+        },
       ];
     case "ITF-FFL":
       return [
